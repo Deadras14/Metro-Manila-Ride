@@ -27,5 +27,6 @@
 
 ## Screens
 - `scenes/main_menu.tscn` (`scripts/ui/main_menu.gd`): Home dashboard, Explore POI dispatch, Garage/Vehicles, Settings modal.
+- Main menu layout uses a two-column dashboard on desktop and stacks its panels in portrait windows. Its hero artwork draws a low-contrast street pattern from the loaded Manila Core road graph; passenger/driver role, district, driver profile, ride actions, Explore, Garage, and Settings remain connected to their existing systems.
 - `scripts/ui/hud.gd`: In-game trip card, wallet, speed/street readout, touch controls, pause overlay.
 - `scripts/ui/settings_panel.gd`: Theme toggle, quality preset, camera shake, touch controls, audio volume.

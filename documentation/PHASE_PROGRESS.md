@@ -61,3 +61,8 @@
 - Ran `tools/validation/runtime_probe.tscn`: **0 errors**; all 14 autoloads, profile load/save, world preparation, navigation graph, booking and guidance points passed.
 - The touch layout was validated through the instantiated controls and wheel-mode probe. Physical Android device input and visual comfort across device aspect ratios were not tested in this run.
 - Initial sandboxed run could not write Godot `user://` files; rerunning with writable Godot user data passed save validation. This was an execution permission issue, not a project save failure.
+
+### Main Menu Visual Refresh (2026-12-23)
+- Updated the home dashboard hierarchy, copy, top bar, hero, profile card, and secondary actions while retaining the shared UI components and existing menu routes.
+- Added a subdued Manila Core road graph treatment to the hero and made the responsive layout follow actual window orientation for portrait stacking.
+- Reviewed rendered Godot screenshots at 1280×720 desktop and 390×844 portrait window sizes. Branding regression probe passed with 0 errors. Portrait layout was checked for stacking/overflow; physical Android sizing and touch comfort were not tested.

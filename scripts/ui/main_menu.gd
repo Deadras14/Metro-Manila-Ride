@@ -66,6 +66,55 @@ class Backdrop extends Control:
 			draw_circle(Vector2(size.x * 0.05, size.y * 0.98), radius * 0.8, Color(glow.r, glow.g, glow.b, alpha * 0.8))
 
 
+class DistrictMapArtwork extends Control:
+	## Low contrast map texture drawn from the loaded OSM road graph. The logo
+	## stays dominant while the home screen quietly shows the real city layout.
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	func _draw() -> void:
+		if NavigationManager.edges.is_empty() or size.x < 1.0 or size.y < 1.0:
+			return
+		var center := MapManager.district_center()
+		var scale := minf(size.x / 5200.0, size.y / 1500.0)
+		if scale <= 0.0:
+			return
+		var half_x := size.x / (2.0 * scale)
+		var half_z := size.y / (2.0 * scale)
+		var drawn := 0
+		for edge in NavigationManager.edges:
+			if drawn >= 720:
+				break
+			var raw: Array = edge.get("pts", [])
+			if raw.size() < 2:
+				continue
+			var line := PackedVector2Array()
+			var intersects := false
+			for pair in raw:
+				var world := Vector2(float(pair[0]), float(pair[1]))
+				if absf(world.x - center.x) <= half_x and absf(world.y - center.y) <= half_z:
+					intersects = true
+				var screen := Vector2(
+					size.x * 0.5 + (world.x - center.x) * scale,
+					size.y * 0.5 - (world.y - center.y) * scale
+				)
+				line.append(screen)
+			if not intersects:
+				continue
+			var cls := str(edge.get("cls", "residential"))
+			var color := Color(0.58, 0.69, 0.86, 0.19)
+			var stroke := 1.0
+			if cls in ["motorway", "trunk", "primary"]:
+				color = Color(0.47, 0.64, 0.94, 0.35)
+				stroke = 2.0
+			elif cls in ["secondary", "tertiary"]:
+				color = Color(0.58, 0.71, 0.92, 0.26)
+				stroke = 1.35
+			draw_polyline(line, color, stroke, true)
+			drawn += 1
+
+
 func _ready() -> void:
 	theme = UIManager.theme
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -128,14 +177,18 @@ func _build_all() -> void:
 	var margin := MarginContainer.new()
 	margin.name = "Layout"
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_bottom", 12)
+	var viewport_width := get_viewport_rect().size.x
+	var window_size := get_window().size
+	var portrait_window := window_size.y > window_size.x
+	var outer_margin := 48 if portrait_window else (16 if viewport_width < 700.0 else 32)
+	margin.add_theme_constant_override("margin_left", outer_margin)
+	margin.add_theme_constant_override("margin_right", outer_margin)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 16)
 	add_child(margin)
 
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 16)
 	margin.add_child(col)
 	col.add_child(_build_topbar())
 
@@ -147,7 +200,8 @@ func _build_all() -> void:
 	var nav_center := CenterContainer.new()
 	col.add_child(nav_center)
 	_nav = BottomNav.new()
-	_nav.custom_minimum_size = Vector2(460, 60)
+	var nav_width := viewport_width - outer_margin * 2.0 if portrait_window else 460.0
+	_nav.custom_minimum_size = Vector2(maxf(nav_width, 280.0), 60)
 	nav_center.add_child(_nav)
 	_nav.add_item("home", "Home", "home")
 	_nav.add_item("explore", "Explore", "pin")
@@ -167,12 +221,12 @@ func _build_all() -> void:
 func _build_topbar() -> Control:
 	var p := DesignTokens.palette(UIManager.dark())
 	var bar := HBoxContainer.new()
-	bar.custom_minimum_size.y = 46
-	bar.add_theme_constant_override("separation", 10)
+	bar.custom_minimum_size.y = 52
+	bar.add_theme_constant_override("separation", 12)
 
 	var logo := TextureRect.new()
 	logo.texture = Branding.app_icon()
-	logo.custom_minimum_size = Vector2(38, 38)
+	logo.custom_minimum_size = Vector2(42, 42)
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bar.add_child(logo)
@@ -184,16 +238,16 @@ func _build_topbar() -> Control:
 	var title := Label.new()
 	title.text = "METRO MANILA RIDE"
 	title.add_theme_font_override("font", DesignTokens.font("bold"))
-	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_font_size_override("font_size", 17)
 	brand.add_child(title)
 	var tagline := Label.new()
-	tagline.text = "Drive the streets of Metro Manila"
+	tagline.text = "Your ride through Metro Manila"
 	tagline.add_theme_font_size_override("font_size", DesignTokens.FONT_SMALL)
 	tagline.add_theme_color_override("font_color", p["text_muted"])
 	brand.add_child(tagline)
 
 	var theme_btn := AppButton.new()
-	theme_btn.variant = "ghost"
+	theme_btn.variant = "secondary"
 	theme_btn.size_preset = "sm"
 	theme_btn.icon_name = "sun" if UIManager.dark() else "moon"
 	theme_btn.tooltip_text = "Toggle light / dark theme"
@@ -201,9 +255,9 @@ func _build_topbar() -> Control:
 	bar.add_child(theme_btn)
 
 	var settings_btn := AppButton.new()
-	settings_btn.variant = "secondary"
+	settings_btn.variant = "ghost"
 	settings_btn.size_preset = "sm"
-	settings_btn.text = "Settings"
+	settings_btn.text = ""
 	settings_btn.icon_name = "settings"
 	settings_btn.pressed.connect(_open_settings)
 	bar.add_child(settings_btn)
@@ -234,11 +288,11 @@ func _build_home_page() -> ScrollContainer:
 	scroll.add_child(pad)
 
 	var responsive := ResponsiveContainer.new()
-	responsive.width_breakpoint = 880.0
-	responsive.gap = 20.0
+	responsive.width_breakpoint = 900.0
+	responsive.gap = 24.0
 	responsive.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	responsive.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	responsive.custom_minimum_size.y = 470
+	responsive.custom_minimum_size.y = 400
 	pad.add_child(responsive)
 
 	responsive.add_child(_build_hero())
@@ -252,8 +306,8 @@ func _build_hero() -> Control:
 	var hero := PanelContainer.new()
 	hero.clip_contents = true
 	hero.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hero.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	hero.custom_minimum_size = Vector2(420, 380)
+	hero.size_flags_vertical = Control.SIZE_FILL
+	hero.custom_minimum_size = Vector2(0, 380)
 	var sb := UiThemeBuilder.rounded_box(p["surface"], DesignTokens.RADIUS_XL, p["border"], 1, 0, 0, p["shadow"], 24, Vector2(0, 12))
 	hero.add_theme_stylebox_override("panel", sb)
 
@@ -267,11 +321,14 @@ func _build_hero() -> Control:
 	var brand_panel := PanelContainer.new()
 	brand_panel.name = "BrandPanel"
 	brand_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	brand_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	brand_panel.custom_minimum_size.y = 220
+	brand_panel.size_flags_vertical = Control.SIZE_FILL
+	brand_panel.custom_minimum_size.y = 218
 	brand_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	brand_panel.add_theme_stylebox_override("panel", UiThemeBuilder.box(cfg.brand_navy, 0, Color.TRANSPARENT, 0, 14, 10))
 	root.add_child(brand_panel)
+	var map_art := DistrictMapArtwork.new()
+	map_art.name = "DistrictMapArtwork"
+	brand_panel.add_child(map_art)
 
 	var art := TextureRect.new()
 	art.name = "BrandLogo"
@@ -291,8 +348,9 @@ func _build_hero() -> Control:
 	var pad := MarginContainer.new()
 	pad.add_theme_constant_override("margin_left", 24)
 	pad.add_theme_constant_override("margin_right", 24)
-	pad.add_theme_constant_override("margin_top", 16)
-	pad.add_theme_constant_override("margin_bottom", 22)
+	pad.add_theme_constant_override("margin_top", 18)
+	pad.add_theme_constant_override("margin_bottom", 18)
+	pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(pad)
 
@@ -306,17 +364,17 @@ func _build_hero() -> Control:
 	chip_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(chip_row)
 	chip_row.add_child(_make_chip("PASSENGER DRIVER", p["accent"], p["on_accent"]))
-	chip_row.add_child(_make_chip("MANILA CORE · PHASE 0", p["surface_alt"], p["text_muted"]))
+	chip_row.add_child(_make_chip("MANILA CORE", p["surface_alt"], p["text_muted"]))
 
 	var headline := Label.new()
-	headline.text = "Your city. Your ride."
+	headline.text = "Your next ride starts here."
 	headline.add_theme_font_override("font", DesignTokens.font("bold"))
-	headline.add_theme_font_size_override("font_size", 30)
+	headline.add_theme_font_size_override("font_size", 28)
 	headline.add_theme_color_override("font_color", p["text"])
 	v.add_child(headline)
 
 	var sub := Label.new()
-	sub.text = "Real OpenStreetMap streets, buildings and landmarks across the heart of Manila — built for one-handed mobile driving."
+	sub.text = "Real streets. Familiar places. A city ready to move with you."
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.add_theme_font_size_override("font_size", DesignTokens.FONT_SMALL)
 	sub.add_theme_color_override("font_color", p["text_muted"])
@@ -340,7 +398,6 @@ func _make_chip(text: String, bg: Color, fg: Color) -> Control:
 
 func _build_side_column() -> Control:
 	var side := VBoxContainer.new()
-	side.custom_minimum_size.x = 400
 	side.size_flags_horizontal = Control.SIZE_FILL
 	side.add_theme_constant_override("separation", 12)
 	side.add_child(_build_career_card())
@@ -365,14 +422,14 @@ func _build_side_column() -> Control:
 	explore_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	explore_btn.pressed.connect(func() -> void: _show_tab("explore"))
 	secondary_row.add_child(explore_btn)
-	var settings_btn := AppButton.new()
-	settings_btn.variant = "secondary"
-	settings_btn.size_preset = "md"
-	settings_btn.icon_name = "settings"
-	settings_btn.text = "Settings"
-	settings_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	settings_btn.pressed.connect(_open_settings)
-	secondary_row.add_child(settings_btn)
+	var garage_btn := AppButton.new()
+	garage_btn.variant = "secondary"
+	garage_btn.size_preset = "md"
+	garage_btn.icon_name = "car"
+	garage_btn.text = "Garage"
+	garage_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	garage_btn.pressed.connect(_open_garage)
+	secondary_row.add_child(garage_btn)
 
 	_status = AppStatusChip.new()
 	side.add_child(_status)
@@ -391,7 +448,7 @@ func _build_career_card() -> AppCard:
 	header.add_theme_constant_override("separation", 8)
 	v.add_child(header)
 	var section := Label.new()
-	section.text = "YOUR CAREER"
+	section.text = "DRIVER PROFILE"
 	section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	section.add_theme_font_override("font", DesignTokens.font("semibold"))
 	section.add_theme_font_size_override("font_size", DesignTokens.FONT_CAPTION)

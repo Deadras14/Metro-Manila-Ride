@@ -10,6 +10,7 @@ extends Container
 
 func _ready() -> void:
 	resized.connect(_queue_sort)
+	get_window().size_changed.connect(_queue_sort)
 
 
 func _queue_sort() -> void:
@@ -17,6 +18,12 @@ func _queue_sort() -> void:
 
 
 func is_row() -> bool:
+	# The canvas can retain the desktop design width while Godot stretches it
+	# over a tall phone window. Respect the real window orientation so the home
+	# screen stacks its panels in portrait instead of shrinking a desktop row.
+	var window := get_window()
+	if window != null and window.size.y > window.size.x:
+		return false
 	return size.x >= width_breakpoint
 
 
