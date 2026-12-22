@@ -3,7 +3,7 @@
 ## Visual Identity
 - **Tokens:** `scripts/ui/design_tokens.gd` (`DesignTokens`)
 - **Theme Builder:** `scripts/ui/ui_theme_builder.gd` (`UiThemeBuilder`) + `UIManager.theme_changed` signal
-- **Palette:** Twilight navy and deep teal dark theme with turquoise actions and warm amber/coral status colors; crisp light neutral theme uses matching teal accents for a consistent Manila-inspired identity.
+- **Palette:** Warm white and soft mint surfaces are the first-launch default, paired with high-contrast teal actions and restrained coral/amber status accents. Twilight navy remains available as the dark theme.
 - **Typography:** Inter (`Regular`, `Medium`, `SemiBold`, `Bold`), MSDF font rendering enabled in `project.godot`. Sizes: Caption `12`, Small `13`, Body `15`, Subtitle `17`, Title `22`, Headline `30`, Display `44`.
 - **Spacing & Radii:** 4px scale (`SPACE_1` = 4 .. `SPACE_9` = 48), radii `SM=10`, `MD=14`, `LG=20`, `XL=28`, `PILL=999`.
 

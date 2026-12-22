@@ -71,3 +71,7 @@
 - Replaced manual pickup/destination setup in Explore with passenger ride offer cards built from real Manila Core POIs. Offers show passenger identity, pickup, destination, estimated fare, pickup distance and trip time; accepting starts the existing booking flow with the displayed passenger, then guides the driver to pickup and onward to drop-off.
 - Home/Explore navigation now uses car/route icons and distinct selected, hover and focus states. The HUD free-roam hint points drivers to passenger requests.
 - The current booking lifecycle marks pickup when the driver enters the pickup radius. Visible passenger spawning and the full passenger interaction remain future booking-system work; this UI does not claim those features are implemented.
+
+### Bright Theme Pass (2026-12-23)
+- Set warm white/soft mint to the first-launch default, with high-contrast teal actions and warm coral/amber status accents. Dark mode remains selectable in Settings.
+- Rendered Home and passenger requests at 1280×720 in Godot; both screens used the bright palette and the project logged no script errors.
