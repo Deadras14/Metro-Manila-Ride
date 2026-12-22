@@ -4,7 +4,7 @@
 Metro Manila Ride is structured around a modular Godot 4.8 architecture utilizing autoload managers for global state, streaming map chunks for real-world geography, separate navigation graphs for routing, and a clean UI theme system.
 
 ## Autoload Managers (`scripts/autoload/`)
-1. `SettingsManager` — Theme, graphics quality, audio bus volumes, touch controls, steering mode (`buttons` / `wheel`), camera shake, and route guidance preferences (`user://settings.cfg`).
+1. `SettingsManager` — Theme, graphics quality, audio bus volumes, touch controls, steering mode (`buttons` / `wheel`), selected district, camera shake, and route guidance preferences (`user://settings.cfg`).
 2. `SaveManager` — Versioned atomic career profile (`user://saves/profile.json` + `.bak.json`).
 3. `AudioManager` — Audio buses (`Master`, `Music`, `SFX`, `UI`) and pooled UI/SFX playback.
 4. `EconomyManager` — Wallet balance, credits/debits, and transaction ledger.
@@ -26,3 +26,5 @@ Metro Manila Ride is structured around a modular Godot 4.8 architecture utilizin
 - **Chase Camera (`ChaseCamera`, `scripts/world/chase_camera.gd`)**: Smooth third-person camera with separate walking and driving modes, 3 driving camera presets (`C` / camera button), raycast collision avoidance, and speed-reactive FOV.
 - **Driving HUD (`HUD`, `scripts/ui/hud.gd`)**: Displays speed (km/h), gear (`P`/`D`/`R`), fuel %, condition %, headlight/indicator status, interaction prompt, street name, wallet balance, trip card, pause menu, and Android touch controls (steering buttons or virtual `SteeringWheel` component, pedals, handbrake, horn, camera, headlights, and indicators).
 - **Development Test Scene (`scenes/dev_test_track.tscn`)**: Isolated Phase 1 test track using Kenney City Kit Roads, Suburban trees, and `StaticBody3D` barriers; kept separate from `scenes/game_world.tscn` (the real Metro Manila streamed map).
+- **District selection:** the Home hero selects an available district from `MapManager.district_index`, persists it through `SettingsManager`, and loads its navigation graph. Quezon City Circle is available alongside Manila Core; an active passenger booking locks district changes to its own district.
+- **Streamed world:** Manila Core and Quezon City Circle share the MetroManilaLocalENU coordinate frame. Nature Kit palms and broadleaf trees are batched in streamed green areas; OSM roads/building footprints are generated from district data and receive static chunk collision. Building Kit remains available for authored modular structures without replacing real footprints.

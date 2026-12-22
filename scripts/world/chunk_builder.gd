@@ -5,8 +5,8 @@ extends RefCounted
 ## All geometry is authored in world coordinates (metres, +Y up).
 
 const CHUNK_SIZE := 256.0
-const TREE_SMALL_SCENE := "res://assets/kenney/city_kit_suburban/Models/GLB format/tree-small.glb"
-const TREE_LARGE_SCENE := "res://assets/kenney/city_kit_suburban/Models/GLB format/tree-large.glb"
+const TREE_SMALL_SCENE := "res://assets/kenney/nature_kit/Models/GLTF format/tree_default.glb"
+const TREE_LARGE_SCENE := "res://assets/kenney/nature_kit/Models/GLTF format/tree_palm.glb"
 
 # Rendering heights (stacked decals above the ground plane to avoid z-fighting).
 const Y_AREA := 0.02
@@ -122,7 +122,7 @@ static func _build_roads(root: Node3D, roads: Array) -> void:
 		_ribbon(st, pts, width, Y_ROAD, col, ROAD_TILE_M)
 		count += 1
 	if count > 0:
-		_add_surface(root, "Roads", st, "asphalt_02")
+		_add_surface(root, "Roads", st, "asphalt_02", true)
 
 
 static func _build_paths(root: Node3D, paths: Array) -> void:
@@ -245,11 +245,11 @@ static func _build_buildings(root: Node3D, buildings: Array) -> void:
 				roof_st.set_uv(Vector2(p.x / ROOF_TILE_M, p.y / ROOF_TILE_M))
 				roof_st.add_vertex(Vector3(p.x, height + 0.02, p.y))
 	if has_brick:
-		_add_surface(root, "BuildingsBrick", brick_st, "brick_wall")
+		_add_surface(root, "BuildingsBrick", brick_st, "brick_wall", true)
 	if has_concrete:
-		_add_surface(root, "BuildingsConcrete", concrete_st, "concrete_wall")
+		_add_surface(root, "BuildingsConcrete", concrete_st, "concrete_wall", true)
 	if has_roof:
-		_add_surface(root, "BuildingRoofs", roof_st, "building_roof")
+		_add_surface(root, "BuildingRoofs", roof_st, "building_roof", true)
 
 
 # ---------------------------------------------------------------------------
@@ -365,7 +365,7 @@ static func _begin_surface() -> SurfaceTool:
 	return st
 
 
-static func _add_surface(root: Node3D, node_name: String, st: SurfaceTool, material_name: String) -> void:
+static func _add_surface(root: Node3D, node_name: String, st: SurfaceTool, material_name: String, add_collision := false) -> void:
 	var material := MaterialLibrary.get_material(material_name)
 	if material == null:
 		return
@@ -383,6 +383,25 @@ static func _add_surface(root: Node3D, node_name: String, st: SurfaceTool, mater
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
+	if add_collision:
+		_add_static_mesh_collision(root, mesh)
+
+
+static func _add_static_mesh_collision(root: Node3D, mesh: Mesh) -> void:
+	var body := root.get_node_or_null("ChunkCollision") as StaticBody3D
+	if body == null:
+		body = StaticBody3D.new()
+		body.name = "ChunkCollision"
+		body.collision_layer = 1
+		body.collision_mask = 0
+		root.add_child(body)
+	var shape := mesh.create_trimesh_shape()
+	if shape == null:
+		return
+	shape.backface_collision = true
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
 
 
 static func _flat_vertex(st: SurfaceTool, p: Vector2, y: float, color: Color, tile: float) -> void:

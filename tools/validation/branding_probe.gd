@@ -78,22 +78,28 @@ func _ready() -> void:
 			else:
 				print("OK   export preset ", opt, " -> ", val)
 
-	# Main menu shows the complete original logo without cropping/stretching.
+	# Main menu uses its app icon in the top bar and the rendered low-poly city
+	# vignette as its hero. The full brand logo remains on the loading screen.
 	var packed: PackedScene = load("res://scenes/main_menu.tscn")
 	var menu: Node = packed.instantiate()
 	add_child(menu)
 	for i in range(4):
 		await get_tree().process_frame
-	var logo_rect: TextureRect = _find_logo_rect(menu)
-	if logo_rect == null:
-		print("FAIL main menu logo TextureRect not found")
+	var icon_rect := _find_texture_rect(menu, icon)
+	var stage := menu.find_child("LowPolyManilaStage", true, false) as SubViewportContainer
+	var stage_viewport := stage.find_child("StageViewport", true, false) as SubViewport if stage != null else null
+	var menu_car := stage.find_child("MenuSedan", true, false) if stage != null else null
+	var menu_driver := stage.find_child("MenuDriver", true, false) if stage != null else null
+	if icon_rect == null:
+		print("FAIL main menu app icon TextureRect not found")
 		errors += 1
 	else:
-		var mode_ok := logo_rect.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var tex_ok := logo_rect.texture == logo
-		print("OK   main menu logo rect: texture=", tex_ok, " keep_aspect_centered=", mode_ok, " size=", logo_rect.size)
-		if not mode_ok or not tex_ok:
-			errors += 1
+		print("OK   main menu app icon is configured")
+	if stage == null or stage_viewport == null or menu_car == null or menu_driver == null:
+		print("FAIL low-poly hero scene incomplete")
+		errors += 1
+	else:
+		print("OK   rendered low-poly hero: viewport, sedan and driver present")
 
 	# Loading screen shows the complete original logo.
 	var ls: LoadingScreen = LoadingScreen.new()
@@ -110,11 +116,11 @@ func _ready() -> void:
 	get_tree().quit(errors)
 
 
-func _find_logo_rect(n: Node) -> TextureRect:
-	if n is TextureRect and (n as TextureRect).stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED and (n as TextureRect).texture == Branding.logo():
+func _find_texture_rect(n: Node, texture: Texture2D) -> TextureRect:
+	if n is TextureRect and (n as TextureRect).texture == texture:
 		return n
 	for c in n.get_children():
-		var hit := _find_logo_rect(c)
+		var hit := _find_texture_rect(c, texture)
 		if hit != null:
 			return hit
 	return null

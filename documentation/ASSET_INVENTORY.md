@@ -8,10 +8,12 @@ All runtime assets reside under `res://assets/`, with original archives retained
 | **Kenney Car Kit (3.1)** | `res://assets/kenney/car_kit/` | 150 files (51 GLBs) | GLB, FBX, OBJ | Drivable & traffic vehicles (starter sedan uses `sedan.glb`) |
 | **Kenney City Kit Roads (1.1)** | `res://assets/kenney/city_kit_roads/` | 201 files | GLTF, FBX, OBJ, DAE, STL | Road sections, intersections, traffic props |
 | **Kenney City Kit Suburban (2.0)** | `res://assets/kenney/city_kit_suburban/` | 120 files | GLB, FBX, OBJ | Residential houses and neighborhood structures |
+| **Kenney Building Kit** | `res://assets/kenney/building_kit/` | 79 GLB models | GLB | Modular walls, windows, roofs and architectural details; available for authored structures |
+| **Kenney Nature Kit (2.1)** | `res://assets/kenney/nature_kit/` | 329 GLB models | GLTF/GLB | Tree and nature library; `tree_default.glb` and `tree_palm.glb` used by streamed green areas |
 | **Quaternius Downtown City MegaKit** | `res://assets/quaternius/downtown_city_megakit/` | 459 files (335 glTF/GLB) | glTF/GLB | Downtown buildings, street props, urban clutter |
 | **Quaternius Universal Base Characters** | `res://assets/quaternius/universal_base_characters/` | 44 files | glTF, FBX | Driver and passenger character foundations (`Superhero_Male_FullBody.gltf` / `Female`) |
 
-*Note: Kenney Nature Kit and Kenney Building Kit were not present in the supplied `_archives/` directory; urban/suburban structures and vegetation are covered by Quaternius Downtown City MegaKit, Kenney City Kit Suburban, and procedural chunk geometry.*
+*The original Nature Kit and Building Kit zip files are retained in `res://assets/`; extracted Godot-ready models are under `res://assets/kenney/`.*
 
 ## 2. Poly Haven PBR Materials (`res://assets/polyhaven/` & `res://resources/materials/`)
 Each material uses 1K albedo/normal + 512 roughness/AO textures and is registered in `MaterialLibrary`:
@@ -30,4 +32,4 @@ Each material uses 1K albedo/normal + 512 roughness/AO textures and is registere
 
 ## 4. Geographic Data (`res://assets/map/`)
 - **Raw:** `planet_120.651,14.444_121.555,15.081.gpkg` (550 MB BBBike OSM GeoPackage, `.gdignore`d)
-- **Processed:** `manifest.json`, `districts.json`, `pois.json` (12,138 POIs), `nav/manila_core.json` (21,763 nodes, 28,252 edges), and 1,238 streamed 256m×256m chunks in `chunks/`.
+- **Processed:** `manifest.json`, `districts.json`, `pois.json` (25,137 POIs), navigation graphs for Manila Core and Quezon City Circle, and 2,832 streamed 256m×256m chunks in `chunks/` (1,238 Manila Core and 1,594 Quezon City Circle).

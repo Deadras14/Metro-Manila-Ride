@@ -107,7 +107,12 @@ func _test_drive() -> void:
 
 
 func _test_brake_reverse() -> void:
-	# 5. Braking decelerates quickly.
+	# 5. Braking decelerates quickly. Remove map collision during this isolated
+	# speed test so nearby city geometry cannot cancel the starting velocity.
+	var old_mask: int = car.collision_mask
+	car.collision_mask = 0
+	car.global_position = WorldManager.spawn_position() + Vector3(0.0, 0.0, -100.0)
+	car.set("_speed", 0.0)
 	_press("accelerate")
 	await _frames(60)
 	var v_fast: float = absf(float(car.call("speed_ms")))
@@ -126,6 +131,7 @@ func _test_brake_reverse() -> void:
 	var reverse_speed: float = float(car.call("speed_ms"))
 	_release_all()
 	_report("reverse (%.1f m/s, gear=%s)" % [reverse_speed, str(car.call("gear_label"))], reverse_speed < -1.0 and str(car.call("gear_label")) == "R")
+	car.collision_mask = old_mask
 
 
 func _test_handbrake_stop() -> void:
@@ -225,11 +231,22 @@ func _test_collision_and_hud() -> void:
 	# 16. Phase 0 regression: booking + save still work.
 	if BookingManager.has_active_booking():
 		BookingManager.cancel_booking()
-	var results: Array = NavigationManager.search_pois("Rizal", "", 30)
-	var pickup: Dictionary = results[0] if not results.is_empty() else {}
-	var dropoff: Dictionary = results[results.size() - 1] if results.size() > 1 else {}
-	var booking = BookingManager.request_ride(pickup, dropoff)
-	_report("Phase 0 booking regression", booking != null or pickup.is_empty())
+	var results: Array = NavigationManager.search_pois("", "", 100, "manila_core")
+	var pickup: Dictionary = {}
+	var dropoff: Dictionary = {}
+	for i in mini(results.size(), 30):
+		for j in range(i + 1, mini(results.size(), 50)):
+			var route := NavigationManager.find_route(Vector2(float(results[i].get("x", 0.0)), float(results[i].get("z", 0.0))), Vector2(float(results[j].get("x", 0.0)), float(results[j].get("z", 0.0))))
+			if bool(route.get("found", false)) and float(route.get("distance_m", 0.0)) >= 40.0:
+				pickup = results[i]
+				dropoff = results[j]
+				break
+		if not pickup.is_empty():
+			break
+	var booking: BookingData = BookingManager.request_ride(pickup, dropoff)
+	_report("Phase 0 booking regression", booking != null)
+	if booking != null:
+		BookingManager.cancel_booking()
 	var saved: bool = SaveManager.save_profile()
 	_report("Phase 0 save regression", saved)
 

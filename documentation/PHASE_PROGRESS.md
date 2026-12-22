@@ -20,7 +20,6 @@
 - Fixed `scripts/vehicle/vehicle_base.gd` syntax errors and separated inline GDScript out of `scripts/vehicle/starter_sedan.tscn` into `scripts/vehicle/starter_sedan_setup.gd`.
 - Implemented `PlayerCharacter` (`scripts/player/player_character.gd`) and wired `VehicleController` + `PlayerCharacter` spawning and vehicle enter/exit in `scripts/world/game_world.gd`.
 - Fixed untyped `Basis` inference in `scripts/world/chase_camera.gd`.
-- **Supplied archive note:** `Kenney Nature Kit` and `Kenney Building Kit` were not present in `assets/_archives/`; urban/suburban structures are covered by `Quaternius Downtown City MegaKit` and `Kenney City Kit Suburban`.
 - **Audio note:** `AudioManager` bus routing is active; audio clips are not yet shipped in Phase 0.
 
 ### Phase 0 Verification Run (2026-12-23)
@@ -29,6 +28,7 @@
 - Ran `world_probe.tscn`: **0 errors**. `GameWorld`, player, sedan, camera, HUD, and streamed geometry loaded and simulated.
 - Fixed `drive_probe.gd` to enter the sedan through the normal player transition before applying input. The corrected probe passed: 41 chunks streamed, 288 mesh instances built, the sedan moved 31.8 m at 75.8 km/h, and steering changed heading.
 - Ran `branding_probe.tscn`: **0 errors**. Logo, app icons, export preset references, main menu logo, and loading-screen logo passed.
+- Re-ran `phase1_probe.tscn` after the district/map integration. Fixed its braking setup to isolate speed testing from streamed city collision and made its booking fixture choose a routeable POI pair. The updated run passed walking, entering, driving, steering, braking, reverse, handbrake, wheels, lights, camera, exiting, HUD, booking and audio. The save assertion alone could not pass because this managed run cannot write Godot `user://` data; the direct Phase 0 check passed, but it does not exercise profile persistence.
 - Captured and inspected main menu and loading screen frames with the desktop Metal renderer on the M5 Mac. The headless screenshot probe is not valid with Godot's dummy renderer; the desktop screenshot probe completed and saved both frames under `/tmp`.
 - Godot's import scan initially reported case mismatches from unused Quaternius Unity/Unreal FBX alternatives. Godot now ignores those alternative-format directories while preserving the source files; the subsequent import scan completed without those warnings. Active Godot GLTF assets and shared textures were reimported.
 - The supplied asset set does not contain separate Kenney Nature Kit or Kenney Building Kit archives. This remains recorded as an asset availability limit; the existing Suburban and Quaternius kits provide the available vegetation and building assets.
@@ -50,7 +50,7 @@
 
 ### Phase 1 Known Notes / Limitations
 - **Skeletal animation:** the free Quaternius `Superhero_Male_FullBody.gltf` ships with 0 animation clips; idle/walk/run are currently expressed procedurally (bob/sway). Real locomotion clips can be added without changing `PlayerCharacter`'s interface.
-- **Streamed map colliders:** `ChunkBuilder` builds visual meshes only (no trimesh colliders), so solid vehicle collision is verified in `scenes/dev_test_track.tscn`; adding simplified building colliders to streamed chunks is recommended for Phase 2 (Metro Manila world).
+- **Streamed map colliders:** Phase 2 now creates static trimesh shapes for roads and mapped building surfaces per streamed chunk; both district smoke tests found collision shapes. Android collision cost has not yet been profiled.
 - **Physical suspension:** vehicle uses the documented kinematic controller rather than `VehicleBody3D`/`VehicleWheel3D` (see `TECHNICAL_DECISIONS.md`); wheel visuals rotate/steer and body roll is applied visually.
 - **Placeholder audio:** sound effects are procedurally generated WAV placeholders; replace with licensed recordings in a later polish pass.
 - **Touch controls on desktop:** hidden unless a touchscreen is detected or “Always show touch controls” is enabled in Settings.
@@ -75,3 +75,20 @@
 ### Bright Theme Pass (2026-12-23)
 - Set warm white/soft mint to the first-launch default, with high-contrast teal actions and warm coral/amber status accents. Dark mode remains selectable in Settings.
 - Rendered Home and passenger requests at 1280×720 in Godot; both screens used the bright palette and the project logged no script errors.
+
+## Phase 2: Real Metro Manila 3D World (in progress)
+- [x] Import and retain user-supplied Kenney Nature Kit 2.1 and Building Kit archives, Godot GLB models, and CC0 license notices.
+- [x] Use Nature Kit default trees and palms in streamed green areas; preserve OSM footprint-based city geometry and retain Building Kit parts for authored modular structures.
+- [x] Generate Quezon City Circle processed map and navigation data alongside Manila Core using the shared MetroManilaLocalENU frame.
+- [x] Namespace non-Manila chunk filenames so overlapping district bounds do not overwrite existing Manila data.
+- [x] Add a saved district selector to the menu and connect ride-offer/navigation data to the selected district.
+- [x] Add static chunk collision for generated roads and building surfaces.
+- [x] Run the Godot 4.8 Phase 2 runtime probe for both districts and imported assets: **0 probe errors**.
+- [x] Run Phase 0/1 regression probes after the Phase 2 changes: Phase 0 direct probe **0 errors**; Phase 1 gameplay/booking/audio checks passed with the profile-save write blocked by the managed Godot user-data sandbox.
+- [ ] Profile streamed collider and draw performance on Android target hardware.
+- [ ] Perform visual and ride-flow QA in both districts; do not mark Phase 2 complete before these checks.
+
+### Phase 2 Map Output (2026-12-23)
+- Manila Core retained: 1,238 chunks, 152,758 buildings, 12,138 POIs, 21,763 navigation nodes, 28,252 edges.
+- Quezon City Circle added: 1,594 chunks, 198,658 buildings, 12,999 POIs, 29,188 navigation nodes, 36,222 edges.
+- Combined processed map: 2,832 chunks and 25,137 POIs. Quezon City coverage includes the Quezon Memorial Circle/Diliman/UP area and nearby neighborhoods.

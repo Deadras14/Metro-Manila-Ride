@@ -3,6 +3,7 @@ extends Control
 ## garage and settings. Rebuilds when the shared theme changes.
 
 var _active_tab := "home"
+var _selected_district_id := GameManager.DEFAULT_DISTRICT
 var _home_page: ScrollContainer
 var _explore_page: ScrollContainer
 var _nav: BottomNav
@@ -18,6 +19,7 @@ var _xp_bar: ProgressBar
 var _xp_label: Label
 var _start_btn: AppButton
 var _status: AppStatusChip
+var _district_button: AppButton
 
 # Explore state
 var _request_list: VBoxContainer
@@ -64,8 +66,13 @@ func _ready() -> void:
 	BookingManager.booking_completed.connect(func(_b: BookingData, _s: Dictionary) -> void: _on_booking_changed())
 	GameManager.state_changed.connect(_on_game_state_changed)
 
-	if NavigationManager.district_id != GameManager.DEFAULT_DISTRICT or not NavigationManager.has_graph():
-		NavigationManager.load_district(GameManager.DEFAULT_DISTRICT)
+	_selected_district_id = str(SettingsManager.get_value("district", GameManager.DEFAULT_DISTRICT))
+	if BookingManager.has_active_booking():
+		_selected_district_id = String(BookingManager.active_booking.district)
+	if not _district_is_available(_selected_district_id):
+		_selected_district_id = GameManager.DEFAULT_DISTRICT
+	if NavigationManager.district_id != _selected_district_id or not NavigationManager.has_graph():
+		NavigationManager.load_district(_selected_district_id)
 
 	_build_all()
 
@@ -88,6 +95,7 @@ func _build_all() -> void:
 	_xp_label = null
 	_start_btn = null
 	_status = null
+	_district_button = null
 	_request_list = null
 
 	theme = UIManager.theme
@@ -263,7 +271,14 @@ func _build_hero() -> Control:
 	chip_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(chip_row)
 	chip_row.add_child(_make_chip("PASSENGER DRIVER", p["accent"], p["on_accent"]))
-	chip_row.add_child(_make_chip("MANILA CORE", p["surface_alt"], p["text_muted"]))
+	_district_button = AppButton.new()
+	_district_button.variant = "menu_secondary"
+	_district_button.size_preset = "sm"
+	_district_button.icon_name = "location"
+	_district_button.text = _district_display_name(_selected_district_id)
+	_district_button.tooltip_text = "Choose a playable district"
+	_district_button.pressed.connect(_open_district_menu)
+	chip_row.add_child(_district_button)
 
 	var headline := Label.new()
 	headline.text = "Your next ride starts here."
@@ -293,6 +308,58 @@ func _make_chip(text: String, bg: Color, fg: Color) -> Control:
 	lbl.add_theme_color_override("font_color", fg)
 	chip.add_child(lbl)
 	return chip
+
+
+func _district_is_available(district_id: String) -> bool:
+	if not MapManager.district_index.has(district_id):
+		return false
+	return bool(MapManager.district_index[district_id].get("available", false))
+
+
+func _district_display_name(district_id: String) -> String:
+	if MapManager.district_index.has(district_id):
+		return str(MapManager.district_index[district_id].get("name", district_id))
+	return district_id.replace("_", " ").capitalize()
+
+
+func _open_district_menu() -> void:
+	if BookingManager.has_active_booking():
+		UIManager.show_toast("Finish your passenger ride before changing districts.", "warning")
+		return
+	var popup := PopupMenu.new()
+	popup.theme = UIManager.theme
+	var idx := 0
+	for district_id in MapManager.district_index.keys():
+		if not _district_is_available(str(district_id)):
+			continue
+		popup.add_item(_district_display_name(str(district_id)), idx)
+		popup.set_item_metadata(idx, str(district_id))
+		idx += 1
+	if idx < 2:
+		popup.queue_free()
+		UIManager.show_toast("No other playable district is available yet.", "info")
+		return
+	popup.id_pressed.connect(func(item_id: int) -> void:
+		_select_district(str(popup.get_item_metadata(item_id)))
+	)
+	add_child(popup)
+	var rect := _district_button.get_global_rect()
+	popup.position = Vector2i(int(rect.position.x), int(rect.position.y + rect.size.y))
+	popup.popup()
+	popup.popup_hide.connect(popup.queue_free)
+
+
+func _select_district(district_id: String) -> void:
+	if not _district_is_available(district_id):
+		return
+	_selected_district_id = district_id
+	SettingsManager.set_value("district", district_id)
+	NavigationManager.load_district(district_id)
+	if _district_button != null and is_instance_valid(_district_button):
+		_district_button.text = _district_display_name(district_id)
+	if _active_tab == "explore":
+		_refresh_ride_requests()
+	_refresh_profile()
 
 
 func _build_side_column() -> Control:
@@ -546,7 +613,7 @@ func _build_explore_page() -> ScrollContainer:
 	area_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	area.add_child(area_icon)
 	var area_label := Label.new()
-	area_label.text = "MANILA CORE  ·  PASSENGER DRIVER"
+	area_label.text = "%s  ·  PASSENGER DRIVER" % _district_display_name(_selected_district_id).to_upper()
 	area_label.add_theme_font_override("font", DesignTokens.font("semibold"))
 	area_label.add_theme_font_size_override("font_size", DesignTokens.FONT_CAPTION)
 	area_label.add_theme_color_override("font_color", p["accent_text"])
@@ -590,10 +657,10 @@ func _refresh_ride_requests() -> void:
 
 func _generate_ride_offers() -> Array[Dictionary]:
 	var offers: Array[Dictionary] = []
-	var pois := NavigationManager.search_pois("", "", 2400, GameManager.DEFAULT_DISTRICT)
+	var pois := NavigationManager.search_pois("", "", 2400, _selected_district_id)
 	if pois.size() < 2:
 		return offers
-	var center := MapManager.district_center()
+	var center := _district_center(_selected_district_id)
 	var driver_start := _dispatch_start_point(center)
 	var nearby: Array = pois.duplicate()
 	nearby.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -626,6 +693,12 @@ func _generate_ride_offers() -> Array[Dictionary]:
 
 func _ride_poi_point(poi: Dictionary) -> Vector2:
 	return Vector2(float(poi.get("x", 0.0)), float(poi.get("z", 0.0)))
+
+
+func _district_center(district_id: String) -> Vector2:
+	var district: Dictionary = MapManager.district_index.get(district_id, {})
+	var center: Dictionary = district.get("center", {})
+	return Vector2(float(center.get("x", 0.0)), float(center.get("z", 0.0)))
 
 
 func _dispatch_start_point(fallback: Vector2) -> Vector2:
@@ -795,17 +868,20 @@ func _accept_ride_offer(offer: Dictionary) -> void:
 	var request := {"pickup": pickup, "dropoff": dropoff}
 	if passenger != null:
 		request["passenger_id"] = String(passenger.id)
-	GameManager.start_career(GameManager.DEFAULT_DISTRICT, request)
+	GameManager.start_career(_selected_district_id, request)
 
 
 func _resume_active_ride() -> void:
-	GameManager.start_career(GameManager.DEFAULT_DISTRICT)
+	var district_id := _selected_district_id
+	if BookingManager.has_active_booking():
+		district_id = String(BookingManager.active_booking.district)
+	GameManager.start_career(district_id)
 
 
 func _on_start_pressed() -> void:
 	if _start_btn != null:
 		_start_btn.disabled = true
-	GameManager.start_career(GameManager.DEFAULT_DISTRICT)
+	GameManager.start_career(_selected_district_id)
 
 
 # ---------------------------------------------------------------------------
@@ -843,9 +919,9 @@ func _refresh_profile() -> void:
 	if _status != null:
 		if BookingManager.has_active_booking():
 			_status.set_status("Ride in progress — %s" % BookingManager.status_label(), "warn")
-		elif MapManager.district_index.has(GameManager.DEFAULT_DISTRICT) and bool(MapManager.district_index[GameManager.DEFAULT_DISTRICT].get("available", false)):
-			var meta: Dictionary = MapManager.district_index[GameManager.DEFAULT_DISTRICT]
-			_status.set_status("Manila Core ready · %s places · %s buildings" % [_format_int(int(meta.get("poi_count", 0))), _format_int(int(meta.get("building_count", 0)))], "ok")
+		elif _district_is_available(_selected_district_id):
+			var meta: Dictionary = MapManager.district_index[_selected_district_id]
+			_status.set_status("%s ready · %s places · %s buildings" % [_district_display_name(_selected_district_id), _format_int(int(meta.get("poi_count", 0))), _format_int(int(meta.get("building_count", 0)))], "ok")
 		else:
 			_status.set_status("Map data unavailable", "error")
 

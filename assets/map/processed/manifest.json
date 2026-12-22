@@ -1,6 +1,6 @@
 {
  "pipeline_version": "0.1.0",
- "generated_utc": "2026-12-22T08:53:52Z",
+ "generated_utc": "2026-12-22T17:01:48Z",
  "source": {
   "file": "res://assets/map/raw/planet_120.651,14.444_121.555,15.081-geopackage/planet_120.651,14.444_121.555,15.081.gpkg",
   "format": "OpenStreetMap GeoPackage (BBBike extract, GDAL)",
@@ -154,7 +154,8 @@
   "format": "res://assets/map/processed/chunks/<cx>_<cz>.json"
  },
  "district_ids": [
-  "manila_core"
+  "manila_core",
+  "quezon_circle"
  ],
  "districts": {
   "manila_core": {
@@ -176,11 +177,19 @@
   },
   "quezon_circle": {
    "name": "Quezon City Circle",
+   "chunk_count": 1594,
+   "building_count": 198658,
+   "poi_count": 12999,
+   "nav": {
+    "file": "nav/quezon_circle.json",
+    "nodes": 29188,
+    "edges": 36222
+   },
    "center": {
-    "x": 6011.375,
-    "z": -3928.636,
-    "lat": 14.635,
-    "lon": 121.04
+    "lat": 14.635005,
+    "lon": 121.040008,
+    "x": 6012.23,
+    "z": -3929.23
    }
   },
   "bgc_makati": {
@@ -202,10 +211,10 @@
    }
   }
  },
- "poi_count": 12138,
+ "poi_count": 25137,
  "stats": {
-  "districts_generated": 1,
-  "chunks_total": 1238
+  "districts_generated": 2,
+  "chunks_total": 2832
  },
  "license": "OpenStreetMap data is (c) OpenStreetMap contributors, licensed under ODbL 1.0."
 }

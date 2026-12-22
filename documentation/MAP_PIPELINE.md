@@ -21,13 +21,17 @@ Implemented identically in `tools/build_map.py` and `scripts/world/map_projectio
 ## Pipeline Execution
 `tools/gpkg_reader.py` + `tools/build_map.py` use pure Python 3 stdlib (SQLite + WKB/GPKG geometry decoding, no external GDAL binary required):
 ```bash
-python3 tools/build_map.py --stats-only           # inspect GPKG layers
-python3 tools/build_map.py --district manila_core # build Manila Core
+python3 tools/build_map.py --stats-only                  # inspect GPKG layers
+python3 tools/build_map.py                               # build all configured districts
+python3 tools/build_map.py --district manila_core        # build one district
+python3 tools/build_map.py --district quezon_circle      # build Quezon City Circle
 ```
 
 ## Outputs (`res://assets/map/processed/`)
 - `manifest.json`: Pipeline metadata, layer inspection stats, CRS definition, district summary.
 - `districts.json`: District bounds, centers, chunk counts.
-- `pois.json`: 12,138 searchable POIs with both WGS84 (`lat`, `lon`) and local (`x`, `z`) coordinates.
-- `nav/manila_core.json`: Directed navigation graph (21,763 nodes, 28,252 edges) separated from visual geometry.
-- `chunks/<cx>_<cz>.json`: 1,238 independent 256m × 256m world chunks (roads, paths, waterways, buildings, areas).
+- `pois.json`: 25,137 searchable POIs with both WGS84 (`lat`, `lon`) and local (`x`, `z`) coordinates, including a district ID.
+- `nav/manila_core.json`: Directed Manila Core navigation graph (21,763 nodes, 28,252 edges).
+- `nav/quezon_circle.json`: Directed Quezon City Circle graph (29,188 nodes, 36,222 edges).
+- Manila Core retains legacy `chunks/<cx>_<cz>.json` names. Quezon City uses `chunks/quezon_circle_<cx>_<cz>.json` because its bounding box overlaps Manila Core; district-prefixed chunk paths prevent collisions.
+- Manila Core has 1,238 chunks (152,758 buildings); Quezon City Circle has 1,594 chunks (198,658 buildings). The Quezon City bbox covers Quezon Memorial Circle, Diliman and the UP area with nearby neighborhoods: `(120.990, 14.600, 121.090, 14.670)`.

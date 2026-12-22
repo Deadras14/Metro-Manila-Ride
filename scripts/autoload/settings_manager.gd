@@ -30,6 +30,7 @@ func _ready() -> void:
 func _defaults() -> Dictionary:
 	return {
 		"theme": THEME_LIGHT,
+		"district": "manila_core",
 		"quality": QUALITY_MEDIUM,
 		"master_volume": 0.9,
 		"music_volume": 0.7,

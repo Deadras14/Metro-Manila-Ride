@@ -28,6 +28,9 @@
 ## Scene Integration
 - `GameWorld` (`scenes/game_world.tscn`) spawns `StarterSedan` (`PlayerVehicle`), `PlayerCharacter` (`Player`), `VehicleAudio`, `ChaseCamera`, and `HUD` inside the streamed Metro Manila world (`WorldManager`).
 - `DevTestTrack` (`scenes/dev_test_track.tscn`) provides an isolated Kenney City Kit Roads test environment with `StaticBody3D` perimeter barriers for Phase 1 physics and collision QA without modifying the real geographic map.
+- **Overlapping district chunks:** Manila Core keeps its existing `<cx>_<cz>.json` filenames for compatibility. Other districts use `<district>_<cx>_<cz>.json` so overlapping geographic bounds cannot overwrite each other.
+- **Streamed city collision:** roads, building walls and roofs each get static trimesh collision inside their chunk body on world layer 1 (vehicle mask 1). This is validated for active chunks in both districts; collision mesh cost still needs profiling on target Android devices before Phase 2 performance is signed off.
+- **Kit usage:** Nature Kit trees are used as green-area MultiMeshes. Building Kit parts remain an authored modular library; OSM footprint-derived buildings stay procedural to preserve map alignment.
 
 ## Audio (`VehicleAudio` & `AudioManager`)
 - `AudioManager` owns `Music`, `SFX`, and `UI` buses.
