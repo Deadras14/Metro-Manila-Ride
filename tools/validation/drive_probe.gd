@@ -16,6 +16,18 @@ func _ready() -> void:
 	var car: Node = gw.get_node_or_null("PlayerVehicle")
 	if car == null:
 		print("FAIL no vehicle"); get_tree().quit(1); return
+	var player: PlayerCharacter = gw.get_node_or_null("Player") as PlayerCharacter
+	if player == null:
+		print("FAIL no player"); get_tree().quit(1); return
+	# GameWorld intentionally leaves the sedan unoccupied and its controls
+	# disabled until the player enters. Exercise that normal transition before
+	# testing throttle and steering so this probe measures gameplay, not an idle car.
+	player.enter_vehicle()
+	await get_tree().physics_frame
+	if not player.is_in_vehicle() or not bool(car.get("controls_enabled")):
+		print("FAIL player could not enter vehicle before driving")
+		get_tree().quit(1)
+		return
 
 	# --- Map streaming: pump until chunks are built, count geometry ----------
 	var before: int = MapManager.built_count() if MapManager.has_method("built_count") else -1

@@ -1,9 +1,10 @@
-extends SceneTree
+extends Node
 
-## Phase 0 validation harness. Boots with project autoloads disabled by design
-## of --script mode, so we instantiate the world pieces directly.
+## Phase 0 resource and project foundation validation. Run through
+## phase0_check.tscn so the real project autoloads are available while scripts
+## that refer to those singletons are compiled.
 
-func _init() -> void:
+func _ready() -> void:
 	print("=== PHASE 0 VALIDATION (direct resource checks) ===")
 	var errors := 0
 
@@ -161,4 +162,4 @@ func _init() -> void:
 		errors += 1
 
 	print("=== RESULT: ", errors, " error(s) ===")
-	quit(errors)
+	get_tree().quit(errors)

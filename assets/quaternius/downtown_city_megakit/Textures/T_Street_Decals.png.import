@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1fqii11w4qxn"
-path.s3tc="res://.godot/imported/T_Street_Decals.png-1ce8016fdb357f1583cb7a695ba4a7fe.s3tc.ctex"
-path.etc2="res://.godot/imported/T_Street_Decals.png-1ce8016fdb357f1583cb7a695ba4a7fe.etc2.ctex"
+path.s3tc="res://.godot/imported/T_Street_Decals.png-564c76170932150d1a271dcbe52c7bca.s3tc.ctex"
+path.etc2="res://.godot/imported/T_Street_Decals.png-564c76170932150d1a271dcbe52c7bca.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/quaternius/downtown_city_megakit/textures/T_Street_Decals.png"
-dest_files=["res://.godot/imported/T_Street_Decals.png-1ce8016fdb357f1583cb7a695ba4a7fe.s3tc.ctex", "res://.godot/imported/T_Street_Decals.png-1ce8016fdb357f1583cb7a695ba4a7fe.etc2.ctex"]
+source_file="res://assets/quaternius/downtown_city_megakit/Textures/T_Street_Decals.png"
+dest_files=["res://.godot/imported/T_Street_Decals.png-564c76170932150d1a271dcbe52c7bca.s3tc.ctex", "res://.godot/imported/T_Street_Decals.png-564c76170932150d1a271dcbe52c7bca.etc2.ctex"]
 
 [params]
 

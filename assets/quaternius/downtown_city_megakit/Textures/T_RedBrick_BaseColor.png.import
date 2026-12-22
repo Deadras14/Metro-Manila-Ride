@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2mjf5xs0n1q1"
-path.s3tc="res://.godot/imported/T_RedBrick_BaseColor.png-e94ef1af81e3518829c7c7b2a04a7a21.s3tc.ctex"
-path.etc2="res://.godot/imported/T_RedBrick_BaseColor.png-e94ef1af81e3518829c7c7b2a04a7a21.etc2.ctex"
+path.s3tc="res://.godot/imported/T_RedBrick_BaseColor.png-d1728cd89c1e1c62424912b7dd25bdd1.s3tc.ctex"
+path.etc2="res://.godot/imported/T_RedBrick_BaseColor.png-d1728cd89c1e1c62424912b7dd25bdd1.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/quaternius/downtown_city_megakit/textures/T_RedBrick_BaseColor.png"
-dest_files=["res://.godot/imported/T_RedBrick_BaseColor.png-e94ef1af81e3518829c7c7b2a04a7a21.s3tc.ctex", "res://.godot/imported/T_RedBrick_BaseColor.png-e94ef1af81e3518829c7c7b2a04a7a21.etc2.ctex"]
+source_file="res://assets/quaternius/downtown_city_megakit/Textures/T_RedBrick_BaseColor.png"
+dest_files=["res://.godot/imported/T_RedBrick_BaseColor.png-d1728cd89c1e1c62424912b7dd25bdd1.s3tc.ctex", "res://.godot/imported/T_RedBrick_BaseColor.png-d1728cd89c1e1c62424912b7dd25bdd1.etc2.ctex"]
 
 [params]
 

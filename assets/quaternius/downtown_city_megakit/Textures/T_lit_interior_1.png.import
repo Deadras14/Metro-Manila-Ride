@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dc2tu3o2ce5k"
-path.s3tc="res://.godot/imported/T_lit_interior_1.png-869c4984890e362fb873a21798b4a451.s3tc.ctex"
-path.etc2="res://.godot/imported/T_lit_interior_1.png-869c4984890e362fb873a21798b4a451.etc2.ctex"
+path.s3tc="res://.godot/imported/T_lit_interior_1.png-5f9086ca57dc4a5b5cdb2e3dd105a4e8.s3tc.ctex"
+path.etc2="res://.godot/imported/T_lit_interior_1.png-5f9086ca57dc4a5b5cdb2e3dd105a4e8.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/quaternius/downtown_city_megakit/textures/T_lit_interior_1.png"
-dest_files=["res://.godot/imported/T_lit_interior_1.png-869c4984890e362fb873a21798b4a451.s3tc.ctex", "res://.godot/imported/T_lit_interior_1.png-869c4984890e362fb873a21798b4a451.etc2.ctex"]
+source_file="res://assets/quaternius/downtown_city_megakit/Textures/T_lit_interior_1.png"
+dest_files=["res://.godot/imported/T_lit_interior_1.png-5f9086ca57dc4a5b5cdb2e3dd105a4e8.s3tc.ctex", "res://.godot/imported/T_lit_interior_1.png-5f9086ca57dc4a5b5cdb2e3dd105a4e8.etc2.ctex"]
 
 [params]
 

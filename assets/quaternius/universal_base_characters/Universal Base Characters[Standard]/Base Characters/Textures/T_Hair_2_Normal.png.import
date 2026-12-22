@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0og13dpi42il"
-path.s3tc="res://.godot/imported/T_Hair_2_Normal.png-2b7faae947890f176c427758a75cca2a.s3tc.ctex"
-path.etc2="res://.godot/imported/T_Hair_2_Normal.png-2b7faae947890f176c427758a75cca2a.etc2.ctex"
+path.s3tc="res://.godot/imported/T_Hair_2_Normal.png-8c3f1921f9a815f39e8b6c85708f57b8.s3tc.ctex"
+path.etc2="res://.godot/imported/T_Hair_2_Normal.png-8c3f1921f9a815f39e8b6c85708f57b8.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/textures/T_Hair_2_Normal.png"
-dest_files=["res://.godot/imported/T_Hair_2_Normal.png-2b7faae947890f176c427758a75cca2a.s3tc.ctex", "res://.godot/imported/T_Hair_2_Normal.png-2b7faae947890f176c427758a75cca2a.etc2.ctex"]
+source_file="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/Textures/T_Hair_2_Normal.png"
+dest_files=["res://.godot/imported/T_Hair_2_Normal.png-8c3f1921f9a815f39e8b6c85708f57b8.s3tc.ctex", "res://.godot/imported/T_Hair_2_Normal.png-8c3f1921f9a815f39e8b6c85708f57b8.etc2.ctex"]
 
 [params]
 
@@ -31,7 +31,7 @@ mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
 roughness/mode=1
-roughness/src_normal="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/textures/T_Hair_2_Normal.png"
+roughness/src_normal="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/Textures/T_Hair_2_Normal.png"
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2

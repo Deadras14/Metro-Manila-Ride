@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwyxvodq8ixad"
-path.s3tc="res://.godot/imported/T_Hair_2_BaseColor.png-0d02534c60574206eaea459fb1921bd6.s3tc.ctex"
-path.etc2="res://.godot/imported/T_Hair_2_BaseColor.png-0d02534c60574206eaea459fb1921bd6.etc2.ctex"
+path.s3tc="res://.godot/imported/T_Hair_2_BaseColor.png-fed0ef17b8175cd39204d728184e1b53.s3tc.ctex"
+path.etc2="res://.godot/imported/T_Hair_2_BaseColor.png-fed0ef17b8175cd39204d728184e1b53.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Hairstyles/textures/T_Hair_2_BaseColor.png"
-dest_files=["res://.godot/imported/T_Hair_2_BaseColor.png-0d02534c60574206eaea459fb1921bd6.s3tc.ctex", "res://.godot/imported/T_Hair_2_BaseColor.png-0d02534c60574206eaea459fb1921bd6.etc2.ctex"]
+source_file="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Hairstyles/Textures/T_Hair_2_BaseColor.png"
+dest_files=["res://.godot/imported/T_Hair_2_BaseColor.png-fed0ef17b8175cd39204d728184e1b53.s3tc.ctex", "res://.godot/imported/T_Hair_2_BaseColor.png-fed0ef17b8175cd39204d728184e1b53.etc2.ctex"]
 
 [params]
 

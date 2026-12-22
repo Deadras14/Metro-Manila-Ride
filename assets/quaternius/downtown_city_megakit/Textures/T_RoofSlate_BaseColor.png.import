@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bd6gf88fpstv0"
-path.s3tc="res://.godot/imported/T_RoofSlate_BaseColor.png-73b3db3cdc2eb6d628c10c6a57ca24b9.s3tc.ctex"
-path.etc2="res://.godot/imported/T_RoofSlate_BaseColor.png-73b3db3cdc2eb6d628c10c6a57ca24b9.etc2.ctex"
+path.s3tc="res://.godot/imported/T_RoofSlate_BaseColor.png-1d6eb899a2a38a2558f5edbc4e9a1a5f.s3tc.ctex"
+path.etc2="res://.godot/imported/T_RoofSlate_BaseColor.png-1d6eb899a2a38a2558f5edbc4e9a1a5f.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/quaternius/downtown_city_megakit/textures/T_RoofSlate_BaseColor.png"
-dest_files=["res://.godot/imported/T_RoofSlate_BaseColor.png-73b3db3cdc2eb6d628c10c6a57ca24b9.s3tc.ctex", "res://.godot/imported/T_RoofSlate_BaseColor.png-73b3db3cdc2eb6d628c10c6a57ca24b9.etc2.ctex"]
+source_file="res://assets/quaternius/downtown_city_megakit/Textures/T_RoofSlate_BaseColor.png"
+dest_files=["res://.godot/imported/T_RoofSlate_BaseColor.png-1d6eb899a2a38a2558f5edbc4e9a1a5f.s3tc.ctex", "res://.godot/imported/T_RoofSlate_BaseColor.png-1d6eb899a2a38a2558f5edbc4e9a1a5f.etc2.ctex"]
 
 [params]
 

@@ -38,6 +38,12 @@ Generated with `tools/build_branding_icons.py` from the original artwork (propor
 - **Characters:** Quaternius Universal Base Characters (`Superhero_Male_FullBody.gltf` used by `PlayerCharacter`). Note: the standard free GLTF ships with 0 embedded skeletal animation clips; `PlayerCharacter` drives walk/idle motion procedurally.
 - **Materials:** Poly Haven 1K/512 optimized StandardMaterial3D resources via `MaterialLibrary`.
 
+### Asset Availability and Import Scope
+- The supplied archives in `res://assets/_archives/` were inspected. They include the Quaternius Downtown City MegaKit, Quaternius Universal Base Characters, Kenney Car Kit, Kenney City Kit Roads, Kenney City Kit Suburban, seven Poly Haven material packs, and the BBBike GeoPackage archive. No separate Kenney Nature Kit or Kenney Building Kit archive was supplied; the project uses the available suburban vegetation and Quaternius building/prop kits for those roles.
+- The original GeoPackage archive and its extracted 550 MB database are retained under `res://assets/`. The extracted file keeps its supplied filename, `planet_120.651,14.444_121.555,15.081.gpkg`, rather than being renamed to `metro_manila.osm.gpkg`; `tools/build_map.py` points to that exact file. `assets/map/raw/.gdignore` prevents Godot from importing the database as a runtime resource.
+- `.gitignore` excludes `assets/_archives/` and `assets/map/raw/` because GitHub rejects the supplied individual files above 100 MB. The processed runtime map is tracked; a fresh clone needs the original supplied archive/database restored locally before rerunning map generation.
+- Quaternius Unity and Unreal FBX alternatives remain in the asset library, but their directories contain engine-specific duplicate models and case-mismatched texture references. `.gdignore` files keep Godot from importing those alternatives; the Godot-compatible GLTF exports remain available and are used by the project. The Godot import scan was rerun after this change with no case-mismatch warnings.
+
 ## Phase 1 Vehicle Audio & Touch Icons
 - **Audio (`res://assets/audio/sfx/`):** Procedural placeholder `.wav` clips generated for `engine_idle`, `engine_rev`, `brake`, `horn`, `indicator_tick`, `door_open`, `door_close`, and `collision`, routed through `VehicleAudio` and `AudioManager` (`SFX` bus).
 - **Touch Control Icons (`res://assets/icons/`):** Added `accelerator`, `brake`, `camera`, `door`, `handbrake`, `headlight`, `horn`, `indicator_left`, `indicator_right`, `steer_left`, `steer_right` SVGs registered in `DesignTokens.ICON_PATHS`.

@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfc0hlwh6c84p"
-path.s3tc="res://.godot/imported/T_Superhero_Female_Dark_BaseColor.png-b3469bb683470b53afc9c3ede02d5914.s3tc.ctex"
-path.etc2="res://.godot/imported/T_Superhero_Female_Dark_BaseColor.png-b3469bb683470b53afc9c3ede02d5914.etc2.ctex"
+path.s3tc="res://.godot/imported/T_Superhero_Female_Dark_BaseColor.png-e7aee8d3b16c098dd4286accbc99381f.s3tc.ctex"
+path.etc2="res://.godot/imported/T_Superhero_Female_Dark_BaseColor.png-e7aee8d3b16c098dd4286accbc99381f.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/textures/T_Superhero_Female_Dark_BaseColor.png"
-dest_files=["res://.godot/imported/T_Superhero_Female_Dark_BaseColor.png-b3469bb683470b53afc9c3ede02d5914.s3tc.ctex", "res://.godot/imported/T_Superhero_Female_Dark_BaseColor.png-b3469bb683470b53afc9c3ede02d5914.etc2.ctex"]
+source_file="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Dark_BaseColor.png"
+dest_files=["res://.godot/imported/T_Superhero_Female_Dark_BaseColor.png-e7aee8d3b16c098dd4286accbc99381f.s3tc.ctex", "res://.godot/imported/T_Superhero_Female_Dark_BaseColor.png-e7aee8d3b16c098dd4286accbc99381f.etc2.ctex"]
 
 [params]
 

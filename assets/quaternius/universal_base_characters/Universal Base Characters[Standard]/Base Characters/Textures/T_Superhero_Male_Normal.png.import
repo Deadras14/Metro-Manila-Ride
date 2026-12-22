@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1o1cbkcpl2bd"
-path.s3tc="res://.godot/imported/T_Superhero_Male_Normal.png-370dc6de0c8f082094ae06347701ab1b.s3tc.ctex"
-path.etc2="res://.godot/imported/T_Superhero_Male_Normal.png-370dc6de0c8f082094ae06347701ab1b.etc2.ctex"
+path.s3tc="res://.godot/imported/T_Superhero_Male_Normal.png-04f6507587ad9f78797d138a3896d6ad.s3tc.ctex"
+path.etc2="res://.godot/imported/T_Superhero_Male_Normal.png-04f6507587ad9f78797d138a3896d6ad.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/textures/T_Superhero_Male_Normal.png"
-dest_files=["res://.godot/imported/T_Superhero_Male_Normal.png-370dc6de0c8f082094ae06347701ab1b.s3tc.ctex", "res://.godot/imported/T_Superhero_Male_Normal.png-370dc6de0c8f082094ae06347701ab1b.etc2.ctex"]
+source_file="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Normal.png"
+dest_files=["res://.godot/imported/T_Superhero_Male_Normal.png-04f6507587ad9f78797d138a3896d6ad.s3tc.ctex", "res://.godot/imported/T_Superhero_Male_Normal.png-04f6507587ad9f78797d138a3896d6ad.etc2.ctex"]
 
 [params]
 
@@ -31,7 +31,7 @@ mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
 roughness/mode=1
-roughness/src_normal="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/textures/T_Superhero_Male_Normal.png"
+roughness/src_normal="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Normal.png"
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2

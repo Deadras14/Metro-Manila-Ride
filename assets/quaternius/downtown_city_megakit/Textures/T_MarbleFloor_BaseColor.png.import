@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhli03ho0deio"
-path.s3tc="res://.godot/imported/T_MarbleFloor_BaseColor.png-82e2b935a10951b7f80ac614fd29ea49.s3tc.ctex"
-path.etc2="res://.godot/imported/T_MarbleFloor_BaseColor.png-82e2b935a10951b7f80ac614fd29ea49.etc2.ctex"
+path.s3tc="res://.godot/imported/T_MarbleFloor_BaseColor.png-8ce0fc4d6bc6df8660f2c75f34e97d06.s3tc.ctex"
+path.etc2="res://.godot/imported/T_MarbleFloor_BaseColor.png-8ce0fc4d6bc6df8660f2c75f34e97d06.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/quaternius/downtown_city_megakit/textures/T_MarbleFloor_BaseColor.png"
-dest_files=["res://.godot/imported/T_MarbleFloor_BaseColor.png-82e2b935a10951b7f80ac614fd29ea49.s3tc.ctex", "res://.godot/imported/T_MarbleFloor_BaseColor.png-82e2b935a10951b7f80ac614fd29ea49.etc2.ctex"]
+source_file="res://assets/quaternius/downtown_city_megakit/Textures/T_MarbleFloor_BaseColor.png"
+dest_files=["res://.godot/imported/T_MarbleFloor_BaseColor.png-8ce0fc4d6bc6df8660f2c75f34e97d06.s3tc.ctex", "res://.godot/imported/T_MarbleFloor_BaseColor.png-8ce0fc4d6bc6df8660f2c75f34e97d06.etc2.ctex"]
 
 [params]
 

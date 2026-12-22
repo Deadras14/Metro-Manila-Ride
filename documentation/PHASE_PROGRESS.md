@@ -13,7 +13,7 @@
 - [x] Vehicle arcade controller, chase camera, and guidance route ribbon.
 - [x] Official game logo and app icon integration (`assets/UI/branding/`, square icons 1024/512/256/128/192, Android adaptive 432 foreground/background, `export_presets.cfg` launcher icons, `BrandingConfig` centralized resource, boot splash + main menu + loading screen verified with rendered screenshots; duplicate `assets/branding/key_art.png` and `icon.svg` removed).
 - [x] Documentation suite creation (`GAME_DESIGN.md`, `ARCHITECTURE.md`, `ASSET_INVENTORY.md`, `ASSET_LICENSES.md`, `ASSET_INTEGRATION.md`, `MAP_PIPELINE.md`, `MAP_DATA_DICTIONARY.md`, `SAVE_SYSTEM.md`, `UI_DESIGN_SYSTEM.md`, `PHASE_PROGRESS.md`, `TECHNICAL_DECISIONS.md`).
-- [x] Phase 0 & 1 headless QA validation passed (`--quit` boot, `runtime_probe.tscn`, `world_probe.tscn`, `drive_probe.tscn` — 0 errors).
+- [x] Phase 0 & 1 QA validation passed in Godot 4.8 (`phase0_check.tscn`, `runtime_probe.tscn`, `world_probe.tscn`, `drive_probe.tscn`, `branding_probe.tscn`, plus the Phase 1 and test-track probes).
 
 ### Verified Fixes & Known Notes
 - Renamed `StatusIndicator` → `AppStatusChip` (`scripts/ui/components/status_indicator.gd`) to avoid Godot 4.8 native class collision.
@@ -22,6 +22,16 @@
 - Fixed untyped `Basis` inference in `scripts/world/chase_camera.gd`.
 - **Supplied archive note:** `Kenney Nature Kit` and `Kenney Building Kit` were not present in `assets/_archives/`; urban/suburban structures are covered by `Quaternius Downtown City MegaKit` and `Kenney City Kit Suburban`.
 - **Audio note:** `AudioManager` bus routing is active; audio clips are not yet shipped in Phase 0.
+
+### Phase 0 Verification Run (2026-12-23)
+- Ran `tools/validation/phase0_check.tscn`: **0 errors**. All five core scenes, the checked project scripts, Manila map manifest/navigation/chunk sample, vehicle/passenger/fare/progression/upgrade resources, seven Poly Haven materials, the sedan model, and coordinate sanity check loaded successfully.
+- Ran `runtime_probe.tscn`: **0 errors**. All 14 autoloads, profile load/save, `manila_core` preparation, navigation graph, active chunks, booking, and route guidance passed.
+- Ran `world_probe.tscn`: **0 errors**. `GameWorld`, player, sedan, camera, HUD, and streamed geometry loaded and simulated.
+- Fixed `drive_probe.gd` to enter the sedan through the normal player transition before applying input. The corrected probe passed: 41 chunks streamed, 288 mesh instances built, the sedan moved 31.8 m at 75.8 km/h, and steering changed heading.
+- Ran `branding_probe.tscn`: **0 errors**. Logo, app icons, export preset references, main menu logo, and loading-screen logo passed.
+- Captured and inspected main menu and loading screen frames with the desktop Metal renderer on the M5 Mac. The headless screenshot probe is not valid with Godot's dummy renderer; the desktop screenshot probe completed and saved both frames under `/tmp`.
+- Godot's import scan initially reported case mismatches from unused Quaternius Unity/Unreal FBX alternatives. Godot now ignores those alternative-format directories while preserving the source files; the subsequent import scan completed without those warnings. Active Godot GLTF assets and shared textures were reimported.
+- The supplied asset set does not contain separate Kenney Nature Kit or Kenney Building Kit archives. This remains recorded as an asset availability limit; the existing Suburban and Quaternius kits provide the available vegetation and building assets.
 
 ## Phase 1: Player Controller and Vehicle Driving System
 - [x] Player character (`PlayerCharacter`, CharacterBody3D): walking, running, smooth rotation, procedural idle/walk bob, camera follow when on foot.

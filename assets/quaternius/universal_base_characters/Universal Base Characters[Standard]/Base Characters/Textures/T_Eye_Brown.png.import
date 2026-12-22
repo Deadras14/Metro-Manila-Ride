@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dl1adyqy6nms1"
-path.s3tc="res://.godot/imported/T_Eye_Brown.png-9359238791645ce2844644be2cea7f10.s3tc.ctex"
-path.etc2="res://.godot/imported/T_Eye_Brown.png-9359238791645ce2844644be2cea7f10.etc2.ctex"
+path.s3tc="res://.godot/imported/T_Eye_Brown.png-62f6e459e106cfbf4bd08e58f6744b47.s3tc.ctex"
+path.etc2="res://.godot/imported/T_Eye_Brown.png-62f6e459e106cfbf4bd08e58f6744b47.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/textures/T_Eye_Brown.png"
-dest_files=["res://.godot/imported/T_Eye_Brown.png-9359238791645ce2844644be2cea7f10.s3tc.ctex", "res://.godot/imported/T_Eye_Brown.png-9359238791645ce2844644be2cea7f10.etc2.ctex"]
+source_file="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/Textures/T_Eye_Brown.png"
+dest_files=["res://.godot/imported/T_Eye_Brown.png-62f6e459e106cfbf4bd08e58f6744b47.s3tc.ctex", "res://.godot/imported/T_Eye_Brown.png-62f6e459e106cfbf4bd08e58f6744b47.etc2.ctex"]
 
 [params]
 
