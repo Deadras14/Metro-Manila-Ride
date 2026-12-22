@@ -9,6 +9,7 @@
 
 ## Reusable Components (`scripts/ui/components/`)
 - `app_button.gd` (`AppButton`): Primary, secondary, ghost, and danger buttons with icon support.
+- Main menu uses dedicated `menu_primary` and `menu_secondary` button variants: compact corner radius, restrained surface fills, clear turquoise primary action, and quiet hover/focus states.
 - `app_card.gd` (`AppCard`): Rounded surface container with optional border and soft shadow.
 - `app_dialog.gd` (`AppDialog`): Modal confirmation/info dialog with scrim.
 - `search_field.gd` (`SearchField`): Styled POI search input with clear action.

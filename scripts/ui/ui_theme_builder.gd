@@ -41,6 +41,26 @@ static func button_styles(palette: Dictionary, variant: String) -> Dictionary:
 	var text: Color = palette["text"]
 	var radius := DesignTokens.RADIUS_MD
 	match variant:
+		"menu_primary":
+			return {
+				"normal": rounded_box(accent, 12, Color.TRANSPARENT, 0, 18, 12, palette["shadow"], 8, Vector2(0, 3)),
+				"hover": rounded_box(palette["accent_hover"], 12, Color.TRANSPARENT, 0, 18, 12, palette["shadow"], 10, Vector2(0, 4)),
+				"pressed": rounded_box(palette["accent_pressed"], 12, Color.TRANSPARENT, 0, 18, 12),
+				"disabled": rounded_box(palette["surface_alt"], 12, Color.TRANSPARENT, 0, 18, 12),
+				"focus": rounded_box(accent, 12, palette["accent_text"], 2, 18, 12),
+				"font": palette["on_accent"],
+				"icon": palette["on_accent"],
+			}
+		"menu_secondary":
+			return {
+				"normal": rounded_box(palette["surface_alt"], 12, Color.TRANSPARENT, 0, 14, 10),
+				"hover": rounded_box(palette["surface_raised"], 12, palette["border_strong"], 1, 14, 10),
+				"pressed": rounded_box(palette["accent_soft"], 12, Color.TRANSPARENT, 0, 14, 10),
+				"disabled": rounded_box(palette["surface_alt"], 12, Color.TRANSPARENT, 0, 14, 10),
+				"focus": rounded_box(palette["surface_alt"], 12, palette["accent"], 2, 14, 10),
+				"font": palette["text"],
+				"icon": palette["accent_text"],
+			}
 		"primary":
 			return {
 				"normal": rounded_box(accent, radius, Color.TRANSPARENT, 0, 22, 12, palette["shadow"], 8, Vector2(0, 4)),

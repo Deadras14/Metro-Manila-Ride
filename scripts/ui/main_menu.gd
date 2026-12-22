@@ -329,13 +329,13 @@ func _make_chip(text: String, bg: Color, fg: Color) -> Control:
 func _build_side_column() -> Control:
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_FILL
-	side.add_theme_constant_override("separation", 12)
+	side.add_theme_constant_override("separation", 10)
 	side.add_child(_build_career_card())
 
 	_start_btn = AppButton.new()
-	_start_btn.variant = "primary"
-	_start_btn.size_preset = "lg"
-	_start_btn.icon_name = "play"
+	_start_btn.variant = "menu_primary"
+	_start_btn.size_preset = "menu"
+	_start_btn.icon_name = ""
 	_start_btn.text = "Start Driving"
 	_start_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_start_btn.pressed.connect(_on_start_pressed)
@@ -345,16 +345,16 @@ func _build_side_column() -> Control:
 	secondary_row.add_theme_constant_override("separation", 10)
 	side.add_child(secondary_row)
 	var explore_btn := AppButton.new()
-	explore_btn.variant = "secondary"
-	explore_btn.size_preset = "md"
+	explore_btn.variant = "menu_secondary"
+	explore_btn.size_preset = "menu"
 	explore_btn.icon_name = "pin"
 	explore_btn.text = "Explore places"
 	explore_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	explore_btn.pressed.connect(func() -> void: _show_tab("explore"))
 	secondary_row.add_child(explore_btn)
 	var garage_btn := AppButton.new()
-	garage_btn.variant = "secondary"
-	garage_btn.size_preset = "md"
+	garage_btn.variant = "menu_secondary"
+	garage_btn.size_preset = "menu"
 	garage_btn.icon_name = "car"
 	garage_btn.text = "Garage"
 	garage_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL

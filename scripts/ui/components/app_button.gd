@@ -84,6 +84,10 @@ func apply_style() -> void:
 			font_size = DesignTokens.FONT_SUBTITLE
 			min_height = 56.0
 			pad_h = 26.0
+		"menu":
+			font_size = DesignTokens.FONT_BODY
+			min_height = 50.0
+			pad_h = 18.0
 	add_theme_font_size_override("font_size", font_size)
 	add_theme_constant_override("h_separation", 10)
 	add_theme_constant_override("icon_max_width", 20)
