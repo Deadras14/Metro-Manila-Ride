@@ -90,12 +90,17 @@
 - [x] Namespace non-Manila chunk filenames so overlapping district bounds do not overwrite existing Manila data.
 - [x] Add a saved district selector to the menu and connect ride-offer/navigation data to the selected district.
 - [x] Add static chunk collision for generated roads and building surfaces.
-- [x] Run the Godot 4.8 Phase 2 runtime probe for both districts and imported assets: **0 probe errors**.
-- [x] Run Phase 0/1 regression probes after the Phase 2 changes: Phase 0 direct probe **0 errors**; Phase 1 gameplay/booking/audio checks passed with the profile-save write blocked by the managed Godot user-data sandbox.
-- [ ] Profile streamed collider and draw performance on Android target hardware.
-- [ ] Perform visual and ride-flow QA in both districts; do not mark Phase 2 complete before these checks.
+- [x] Add stable district-scoped chunk IDs, 256 m bounds, cardinal neighbor IDs, and loaded-root metadata.
+- [x] Preserve source-tagged OSM street-lamp, traffic-signal and bollard points as batched streamed props; add center dashes only to tagged bidirectional roads with 2+ lanes.
+- [x] Run Godot 4.8 Phase 2 runtime probe for both districts and imported assets: **0 errors**. Current run streamed 2 Manila Core chunks (8 collision shapes) and 4 Quezon City chunks (16 collision shapes); all loaded chunks had identity/bounds/neighbors/status metadata.
+- [x] Run Phase 0 regression probe after Phase 2 changes: **0 errors**.
+- [x] Run Phase 1 gameplay, save round-trip, booking, audio, touch steering and dev track probes: **0 probe errors** in each run. The dev track reports two ObjectDB instances and one resource still in use at process exit; gameplay and collision assertions pass, but the cleanup diagnostic remains open.
+- [ ] Profile streamed collider/draw performance on an Android target device and measure rendered frame time, memory, and draw calls. Headless probe checks chunk/collider creation only and is not a performance benchmark.
+- [ ] Perform visual drive-through and ride-flow QA in both districts, including road-edge/chunk-boundary review. Do not mark Phase 2 complete before these checks.
 
 ### Phase 2 Map Output (2026-12-23)
 - Manila Core retained: 1,238 chunks, 152,758 buildings, 12,138 POIs, 21,763 navigation nodes, 28,252 edges.
 - Quezon City Circle added: 1,594 chunks, 198,658 buildings, 12,999 POIs, 29,188 navigation nodes, 36,222 edges.
 - Combined processed map: 2,832 chunks and 25,137 POIs. Quezon City coverage includes the Quezon Memorial Circle/Diliman/UP area and nearby neighborhoods.
+- Regenerated from the 525 MB local GeoPackage on 2026-12-23. The generated data contains 709 tagged street lamps, 941 traffic signals, and 104 bollards across both districts. OSM road widths and building heights remain estimates when the source lacks explicit values.
+- A first Godot runtime smoke check confirms streamed map collisions and chunk metadata in both districts; it does not establish performance or visual quality on Android hardware.

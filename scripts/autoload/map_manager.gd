@@ -195,6 +195,14 @@ func _build_chunk(key: Vector2i) -> void:
 	if data.is_empty():
 		return
 	var node := ChunkBuilder.build(data)
+	var meta: Dictionary = _chunk_index.get(key, {})
+	node.name = "Chunk_%s_%d_%d" % [active_district_id, key.x, key.y]
+	node.set_meta("chunk_id", str(meta.get("id", "%s:%d:%d" % [active_district_id, key.x, key.y])))
+	node.set_meta("district_id", active_district_id)
+	node.set_meta("chunk_coords", key)
+	node.set_meta("local_bounds", meta.get("bounds", {}))
+	node.set_meta("neighbor_ids", meta.get("neighbors", []))
+	node.set_meta("stream_status", "loaded")
 	container.add_child(node)
 	_loaded[key] = node
 	chunk_loaded.emit(key)

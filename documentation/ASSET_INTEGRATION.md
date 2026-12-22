@@ -53,3 +53,4 @@ Generated with `tools/build_branding_icons.py` from the original artwork (propor
 
 ## Map Data
 - BBBike GeoPackage extract: Manila Core (1,238 chunks, 12,138 POIs, 21,763 nav nodes, 28,252 nav edges) and Quezon City Circle (1,594 chunks, 12,999 POIs, 29,188 nav nodes, 36,222 nav edges). Both districts use the same MetroManilaLocalENU coordinate frame.
+- Street fixture nodes (street lamps, traffic signals, bollards) are generated from explicit OSM tags and batched as low-poly geometry in streamed chunks. No fixture is inferred for an untagged position. Kenney Nature Kit trees remain batched in mapped green areas; Kenney Building Kit models stay available for authored structures while real mapped building footprints and generated envelopes remain aligned with OSM.

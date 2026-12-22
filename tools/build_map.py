@@ -585,7 +585,7 @@ class DistrictBuilder:
         if ch is None:
             ch = {
                 "cx": cx, "cz": cz, "district": self.id,
-                "roads": [], "paths": [], "waterways": [],
+                "roads": [], "paths": [], "waterways": [], "props": [],
                 "buildings": [], "areas": [],
             }
             self.chunks[key] = ch
@@ -635,10 +635,31 @@ class DistrictBuilder:
             if not (self.min_lon <= lon <= self.max_lon and self.min_lat <= lat <= self.max_lat):
                 continue
             self.stats["points_in_district"] += 1
+            tags = parse_tags_for_row(row["other_tags"])
+            for key in ("highway", "man_made", "barrier"):
+                if row[key] and key not in tags:
+                    tags[key] = row[key]
+            # Keep a small set of physical street fixtures as map props even
+            # when OSM has no label. Their positions remain source-derived.
+            prop_kind = None
+            if tags.get("highway") == "street_lamp" or tags.get("man_made") == "street_lamp":
+                prop_kind = "street_lamp"
+            elif tags.get("highway") == "traffic_signals":
+                prop_kind = "traffic_signal"
+            elif tags.get("barrier") == "bollard":
+                prop_kind = "bollard"
+            if prop_kind:
+                x, _, z = lonlat_to_local(lon, lat)
+                cx = int(math.floor(x / CHUNK_SIZE))
+                cz = int(math.floor(z / CHUNK_SIZE))
+                self._chunk(cx, cz)["props"].append({
+                    "id": "node/%s" % row["osm_id"], "kind": prop_kind,
+                    "x": round(x, 2), "z": round(z, 2),
+                })
+                self.stats["props_" + prop_kind] += 1
             name = row["name"]
             if not name:
                 continue
-            tags = parse_tags_for_row(row["other_tags"])
             category = classify_poi(tags, {"highway": row["highway"], "place": row["place"], "man_made": row["man_made"]})
             if category is None:
                 continue
@@ -951,7 +972,7 @@ class DistrictBuilder:
         total_paths = 0
         total_areas = 0
         for (cx, cz), ch in sorted(self.chunks.items()):
-            empty = not (ch["roads"] or ch["paths"] or ch["buildings"] or ch["areas"] or ch["waterways"])
+            empty = not (ch["roads"] or ch["paths"] or ch["buildings"] or ch["areas"] or ch["waterways"] or ch["props"])
             if empty:
                 continue
             if self.id == "manila_core":
@@ -966,14 +987,21 @@ class DistrictBuilder:
             total_paths += len(ch["paths"])
             total_areas += len(ch["areas"])
             chunk_index.append({
+                "id": "%s:%d:%d" % (self.id, cx, cz),
                 "file": "chunks/" + fname,
                 "cx": cx, "cz": cz,
+                "bounds": {"min_x": cx * CHUNK_SIZE, "max_x": (cx + 1) * CHUNK_SIZE,
+                           "min_z": cz * CHUNK_SIZE, "max_z": (cz + 1) * CHUNK_SIZE},
+                "neighbors": ["%s:%d:%d" % (self.id, cx + dx, cz + dz)
+                              for dx, dz in ((-1, 0), (1, 0), (0, -1), (0, 1))
+                              if (cx + dx, cz + dz) in self.chunks],
                 "district": self.id,
                 "roads": len(ch["roads"]),
                 "paths": len(ch["paths"]),
                 "buildings": len(ch["buildings"]),
                 "areas": len(ch["areas"]),
                 "waterways": len(ch["waterways"]),
+                "props": len(ch["props"]),
                 "bytes": os.path.getsize(path),
             })
 

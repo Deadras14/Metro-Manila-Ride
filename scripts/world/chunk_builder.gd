@@ -59,6 +59,7 @@ static func build(chunk: Dictionary) -> Node3D:
 
 	_build_areas(root, chunk.get("areas", []))
 	_build_roads(root, chunk.get("roads", []))
+	_build_street_props(root, chunk.get("props", []))
 	_build_paths(root, chunk.get("paths", []))
 	_build_buildings(root, chunk.get("buildings", []))
 	_build_waterways(root, chunk.get("waterways", []))
@@ -111,7 +112,9 @@ static func _build_roads(root: Node3D, roads: Array) -> void:
 	if roads.is_empty():
 		return
 	var st := _begin_surface()
+	var marking_st := _begin_surface()
 	var count := 0
+	var marked := false
 	for road in roads:
 		var pts: Array = road.get("pts", [])
 		var width: float = float(road.get("w", 8.0))
@@ -120,9 +123,94 @@ static func _build_roads(root: Node3D, roads: Array) -> void:
 		var shade: float = 0.82 + 0.18 * _hash01(str(road.get("id", "")))
 		var col := Color(shade, shade, shade * 1.02)
 		_ribbon(st, pts, width, Y_ROAD, col, ROAD_TILE_M)
+		# Wide two-way roads use a restrained yellow dashed centre line. Keep
+		# this as a separate uncollided batch so vehicle physics stays unchanged.
+		if int(road.get("lanes", 0)) >= 2 and int(road.get("ow", 0)) == 0:
+			_add_dashes(marking_st, pts, 4.0, 4.0, 0.14, Color(0.95, 0.69, 0.18, 0.9))
+			marked = true
 		count += 1
 	if count > 0:
 		_add_surface(root, "Roads", st, "asphalt_02", true)
+	if marked:
+		_add_surface(root, "RoadMarkings", marking_st, "road_marking")
+
+
+static func _add_dashes(st: SurfaceTool, raw_pts: Array, dash_len: float, gap_len: float,
+		line_width: float, color: Color) -> void:
+	var pts := PackedVector2Array()
+	for p in raw_pts:
+		pts.append(Vector2(float(p[0]), float(p[1])))
+	var phase := fposmod(absf(pts[0].x * 0.37 + pts[0].y * 0.61), dash_len + gap_len)
+	var carry := phase
+	for i in range(pts.size() - 1):
+		var a := pts[i]
+		var b := pts[i + 1]
+		var delta := b - a
+		var length := delta.length()
+		if length < 0.05:
+			continue
+		var direction := delta / length
+		var cursor := 0.0
+		while cursor < length:
+			var cycle_pos := fposmod(carry, dash_len + gap_len)
+			var drawing := cycle_pos < dash_len
+			var remaining := (dash_len - cycle_pos) if drawing else (dash_len + gap_len - cycle_pos)
+			var next_cursor := minf(length, cursor + remaining)
+			if drawing and next_cursor > cursor:
+				var p0 := a + direction * cursor
+				var p1 := a + direction * next_cursor
+				_ribbon(st, [[p0.x, p0.y], [p1.x, p1.y]], line_width, Y_ROAD + 0.025, color, 1.0)
+			carry += next_cursor - cursor
+			cursor = next_cursor
+
+
+static func _build_street_props(root: Node3D, props: Array) -> void:
+	if props.is_empty():
+		return
+	var lamps := _begin_surface()
+	var signals := _begin_surface()
+	var bollards := _begin_surface()
+	var lamp_count := 0
+	var signal_count := 0
+	var bollard_count := 0
+	for prop in props:
+		var x := float(prop.get("x", 0.0))
+		var z := float(prop.get("z", 0.0))
+		match str(prop.get("kind", "")):
+			"street_lamp":
+				_prop_box(lamps, x - 0.045, z - 0.045, 0.09, 4.2, 0.09, Y_AREA, Color(0.23, 0.27, 0.3))
+				_prop_box(lamps, x, z, 1.05, 0.07, 0.07, Y_AREA + 4.08, Color(0.23, 0.27, 0.3))
+				lamp_count += 1
+			"traffic_signal":
+				_prop_box(signals, x - 0.07, z - 0.07, 0.14, 3.0, 0.14, Y_AREA, Color(0.18, 0.21, 0.24))
+				_prop_box(signals, x - 0.18, z - 0.18, 0.36, 0.64, 0.36, Y_AREA + 2.8, Color(0.17, 0.2, 0.22))
+				signal_count += 1
+			"bollard":
+				_prop_box(bollards, x - 0.1, z - 0.1, 0.2, 0.8, 0.2, Y_AREA, Color(0.93, 0.62, 0.15))
+				bollard_count += 1
+	if lamp_count > 0:
+		_add_surface(root, "OSMStreetLamps", lamps, "street_prop")
+	if signal_count > 0:
+		_add_surface(root, "OSMTrafficSignals", signals, "street_prop")
+	if bollard_count > 0:
+		_add_surface(root, "OSMBollards", bollards, "street_prop")
+
+
+static func _prop_box(st: SurfaceTool, x: float, z: float, width: float, height: float,
+		depth: float, y: float, color: Color) -> void:
+	var a := Vector3(x, y, z)
+	var b := Vector3(x + width, y, z)
+	var c := Vector3(x + width, y, z + depth)
+	var d := Vector3(x, y, z + depth)
+	var A := a + Vector3.UP * height
+	var B := b + Vector3.UP * height
+	var C := c + Vector3.UP * height
+	var D := d + Vector3.UP * height
+	_quad(st, a, b, B, A, Vector3(0, 0, -1), color, Vector2.ZERO, Vector2.ONE, Vector2.ONE, Vector2.ZERO)
+	_quad(st, b, c, C, B, Vector3(1, 0, 0), color, Vector2.ZERO, Vector2.ONE, Vector2.ONE, Vector2.ZERO)
+	_quad(st, c, d, D, C, Vector3(0, 0, 1), color, Vector2.ZERO, Vector2.ONE, Vector2.ONE, Vector2.ZERO)
+	_quad(st, d, a, A, D, Vector3(-1, 0, 0), color, Vector2.ZERO, Vector2.ONE, Vector2.ONE, Vector2.ZERO)
+	_quad(st, A, B, C, D, Vector3.UP, color, Vector2.ZERO, Vector2.ONE, Vector2.ONE, Vector2.ZERO)
 
 
 static func _build_paths(root: Node3D, paths: Array) -> void:

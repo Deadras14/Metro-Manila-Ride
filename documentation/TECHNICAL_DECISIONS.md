@@ -35,6 +35,9 @@
 - **Overlapping district chunks:** Manila Core keeps its existing `<cx>_<cz>.json` filenames for compatibility. Other districts use `<district>_<cx>_<cz>.json` so overlapping geographic bounds cannot overwrite each other.
 - **Streamed city collision:** roads, building walls and roofs each get static trimesh collision inside their chunk body on world layer 1 (vehicle mask 1). This is validated for active chunks in both districts; collision mesh cost still needs profiling on target Android devices before Phase 2 performance is signed off.
 - **Kit usage:** Nature Kit trees are used as green-area MultiMeshes. Building Kit parts remain an authored modular library; OSM footprint-derived buildings stay procedural to preserve map alignment.
+- **Street fixtures and lane marks:** only explicit OSM lamp, signal, and bollard tags generate batched chunk props. Center markings require tagged bidirectional roads with at least two lanes; untagged lane layouts are not guessed. Markings are visual only and add no collision.
+- **Chunk metadata:** generated district chunk indexes carry stable IDs, metric bounds, and cardinal neighbor IDs. Loaded roots publish these fields and their lifecycle status through node metadata so future streaming diagnostics can inspect the active world without another registry.
+- **Performance scope:** the chunk builder batches road, building, area, water, marking, and prop geometry and limits streaming to two builds per frame with a 7 ms queue budget. Current validation is a headless Godot smoke test; Android frame-time, memory, draw-call, and physical device profiling remain open and block Phase 2 sign-off.
 
 ## Audio (`VehicleAudio` & `AudioManager`)
 - `AudioManager` owns `Music`, `SFX`, and `UI` buses.

@@ -6,6 +6,7 @@ Chunk coordinates `(cx, cz)` map to local meters `[cx * 256, (cx + 1) * 256)` ×
 
 - `cx`, `cz` (`int`): Chunk grid indices.
 - `district` (`string`): District ID (`"manila_core"` or `"quezon_circle"`).
+- `props` (`Array[Dictionary]`): Source-tagged OSM point fixtures (`id`, `kind` = `street_lamp` / `traffic_signal` / `bollard`, `x`, `z`). Only explicitly tagged fixture nodes are included.
 - `roads` (`Array[Dictionary]`):
   - `id` (`string`), `cls` (`string`: `primary`, `secondary`, `residential`, etc.), `name` (`string | null`)
   - `ow` (`int`: `1` one-way, `0` bidirectional), `kmh` (`int`), `w` (`float` width m), `lanes` (`int`)
@@ -15,6 +16,8 @@ Chunk coordinates `(cx, cz)` map to local meters `[cx * 256, (cx + 1) * 256)` ×
 - `buildings` (`Array[Dictionary]`):
   - `id` (`string`), `type` (`string`), `h` (`float` height m), `levels` (`int`), `pts` (`Array[[x, z]]` footprint).
 - `areas` (`Array[Dictionary]`): Landuse/water/park polygons (`kind`, `name`, `pts`).
+
+The corresponding district chunk index adds a district-scoped `id`, exact `bounds` in local metres, and `neighbors` containing the IDs of generated cardinal neighbor chunks. `MapManager` attaches `chunk_id`, `district_id`, `chunk_coords`, `local_bounds`, `neighbor_ids`, and `stream_status` metadata to each loaded root.
 
 ## 2. Navigation Graph (`assets/map/processed/nav/<district_id>.json`)
 - `district` (`string`), `crs` (`"local-enu"`)

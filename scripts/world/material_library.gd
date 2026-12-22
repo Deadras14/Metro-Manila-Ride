@@ -68,6 +68,10 @@ static func _procedural(name: String) -> Material:
 			return _vertex_color_material(Color(0.34, 0.55, 0.32, 1.0), 0.9, 0.2)
 		"building_roof":
 			return _vertex_color_material(Color(1, 1, 1, 1), 0.85, 0.25)
+		"road_marking":
+			return _vertex_color_material(Color(1.0, 0.78, 0.3, 0.9), 0.8, 0.1)
+		"street_prop":
+			return _vertex_color_material(Color(1, 1, 1, 1), 0.75, 0.2)
 		"ground":
 			return _vertex_color_material(Color(0.16, 0.2, 0.22, 1.0), 1.0, 0.1)
 	return null

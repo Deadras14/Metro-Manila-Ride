@@ -1,6 +1,6 @@
 {
  "pipeline_version": "0.1.0",
- "generated_utc": "2026-12-22T17:01:48Z",
+ "generated_utc": "2026-12-22T23:37:32Z",
  "source": {
   "file": "res://assets/map/raw/planet_120.651,14.444_121.555,15.081-geopackage/planet_120.651,14.444_121.555,15.081.gpkg",
   "format": "OpenStreetMap GeoPackage (BBBike extract, GDAL)",
