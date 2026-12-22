@@ -66,55 +66,6 @@ class Backdrop extends Control:
 			draw_circle(Vector2(size.x * 0.05, size.y * 0.98), radius * 0.8, Color(glow.r, glow.g, glow.b, alpha * 0.8))
 
 
-class DistrictMapArtwork extends Control:
-	## Low contrast map texture drawn from the loaded OSM road graph. The logo
-	## stays dominant while the home screen quietly shows the real city layout.
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	func _draw() -> void:
-		if NavigationManager.edges.is_empty() or size.x < 1.0 or size.y < 1.0:
-			return
-		var center := MapManager.district_center()
-		var scale := minf(size.x / 5200.0, size.y / 1500.0)
-		if scale <= 0.0:
-			return
-		var half_x := size.x / (2.0 * scale)
-		var half_z := size.y / (2.0 * scale)
-		var drawn := 0
-		for edge in NavigationManager.edges:
-			if drawn >= 720:
-				break
-			var raw: Array = edge.get("pts", [])
-			if raw.size() < 2:
-				continue
-			var line := PackedVector2Array()
-			var intersects := false
-			for pair in raw:
-				var world := Vector2(float(pair[0]), float(pair[1]))
-				if absf(world.x - center.x) <= half_x and absf(world.y - center.y) <= half_z:
-					intersects = true
-				var screen := Vector2(
-					size.x * 0.5 + (world.x - center.x) * scale,
-					size.y * 0.5 - (world.y - center.y) * scale
-				)
-				line.append(screen)
-			if not intersects:
-				continue
-			var cls := str(edge.get("cls", "residential"))
-			var color := Color(0.58, 0.69, 0.86, 0.19)
-			var stroke := 1.0
-			if cls in ["motorway", "trunk", "primary"]:
-				color = Color(0.47, 0.64, 0.94, 0.35)
-				stroke = 2.0
-			elif cls in ["secondary", "tertiary"]:
-				color = Color(0.58, 0.71, 0.92, 0.26)
-				stroke = 1.35
-			draw_polyline(line, color, stroke, true)
-			drawn += 1
-
-
 func _ready() -> void:
 	theme = UIManager.theme
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -292,7 +243,7 @@ func _build_home_page() -> ScrollContainer:
 	responsive.gap = 24.0
 	responsive.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	responsive.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	responsive.custom_minimum_size.y = 400
+	responsive.custom_minimum_size.y = 500
 	pad.add_child(responsive)
 
 	responsive.add_child(_build_hero())
@@ -302,12 +253,11 @@ func _build_home_page() -> ScrollContainer:
 
 func _build_hero() -> Control:
 	var p := DesignTokens.palette(UIManager.dark())
-	var cfg := Branding.config()
 	var hero := PanelContainer.new()
 	hero.clip_contents = true
 	hero.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hero.size_flags_vertical = Control.SIZE_FILL
-	hero.custom_minimum_size = Vector2(0, 380)
+	hero.custom_minimum_size = Vector2(0, 500)
 	var sb := UiThemeBuilder.rounded_box(p["surface"], DesignTokens.RADIUS_XL, p["border"], 1, 0, 0, p["shadow"], 24, Vector2(0, 12))
 	hero.add_theme_stylebox_override("panel", sb)
 
@@ -316,34 +266,14 @@ func _build_hero() -> Control:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hero.add_child(root)
 
-	# Full original logo inside a deep-navy brand panel. KEEP_ASPECT_CENTERED
-	# scales proportionally with padding — artwork is never stretched or cropped.
-	var brand_panel := PanelContainer.new()
-	brand_panel.name = "BrandPanel"
-	brand_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	brand_panel.size_flags_vertical = Control.SIZE_FILL
-	brand_panel.custom_minimum_size.y = 218
-	brand_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	brand_panel.add_theme_stylebox_override("panel", UiThemeBuilder.box(cfg.brand_navy, 0, Color.TRANSPARENT, 0, 14, 10))
-	root.add_child(brand_panel)
-	var map_art := DistrictMapArtwork.new()
-	map_art.name = "DistrictMapArtwork"
-	brand_panel.add_child(map_art)
-
-	var art := TextureRect.new()
-	art.name = "BrandLogo"
-	art.texture = Branding.logo()
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	art.modulate.a = 0.0
-	brand_panel.add_child(art)
-
-	# Subtle fade-in for the brand artwork.
-	if is_inside_tree():
-		var tween := create_tween()
-		tween.tween_interval(0.06)
-		tween.tween_property(art, "modulate:a", 1.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# Large rendered 3D scene replaces the static logo/map art as the visual anchor.
+	var stage := SubViewportContainer.new()
+	stage.set_script(load("res://scripts/ui/low_poly_menu_stage.gd"))
+	stage.name = "LowPolyManilaStage"
+	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stage.custom_minimum_size.y = 340
+	stage.clip_contents = true
+	root.add_child(stage)
 
 	var pad := MarginContainer.new()
 	pad.add_theme_constant_override("margin_left", 24)

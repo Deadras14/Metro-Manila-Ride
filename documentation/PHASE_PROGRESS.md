@@ -63,6 +63,6 @@
 - Initial sandboxed run could not write Godot `user://` files; rerunning with writable Godot user data passed save validation. This was an execution permission issue, not a project save failure.
 
 ### Main Menu Visual Refresh (2026-12-23)
-- Updated the home dashboard hierarchy, copy, top bar, hero, profile card, and secondary actions while retaining the shared UI components and existing menu routes.
-- Added a subdued Manila Core road graph treatment to the hero and made the responsive layout follow actual window orientation for portrait stacking.
-- Reviewed rendered Godot screenshots at 1280×720 desktop and 390×844 portrait window sizes. Branding regression probe passed with 0 errors. Portrait layout was checked for stacking/overflow; physical Android sizing and touch comfort were not tested.
+- Replaced the flat logo/map hero with a live 3D low-poly Manila street vignette using the existing sedan and character models, custom city blocks, tropical palms, lane marks, and stylized lighting. Kept the passenger/driver profile and existing ride, Explore, Garage, and Settings flows.
+- Expanded the hero and retained portrait-aware stacking in the shared responsive container.
+- Rendered in Godot at 1280×720 and 390×844 window sizes. Both scene loads completed without logged script errors. Portrait stacking was observed; the small-window screenshot is scaled by the project's 1280×720 canvas setup and does not establish physical Android readability or touch comfort.
