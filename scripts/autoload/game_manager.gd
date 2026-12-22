@@ -149,8 +149,9 @@ func _run_loading_sequence(serial: int) -> void:
 	if not _pending_request.is_empty():
 		var pickup: Dictionary = _pending_request.get("pickup", {})
 		var dropoff: Dictionary = _pending_request.get("dropoff", {})
+		var passenger_id := StringName(str(_pending_request.get("passenger_id", "")))
 		_pending_request = {}
-		var booking := BookingManager.request_ride(pickup, dropoff)
+		var booking := BookingManager.request_ride(pickup, dropoff, passenger_id)
 		if booking != null:
 			BookingManager.accept_booking(WorldManager.spawn_position2d())
 		else:

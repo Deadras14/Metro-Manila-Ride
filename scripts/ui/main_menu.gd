@@ -1,14 +1,6 @@
 extends Control
-## Main menu shell: hero key art, career overview, Explore search with ride
-## booking, garage modal and settings. The whole layout is rebuilt when the
-## theme changes so custom-painted surfaces always match the palette.
-
-const CATEGORY_TITLES := {
-	"food": "Food", "shopping": "Shopping", "health": "Health", "transport": "Transport",
-	"education": "Education", "finance": "Finance", "worship": "Worship", "leisure": "Leisure",
-	"culture": "Culture", "lodging": "Stay", "services": "Services", "business": "Business",
-	"place": "Places", "landmark": "Landmarks",
-}
+## Main menu shell: low-poly Manila hero, passenger request board, profile,
+## garage and settings. Rebuilds when the shared theme changes.
 
 var _active_tab := "home"
 var _home_page: ScrollContainer
@@ -28,20 +20,8 @@ var _start_btn: AppButton
 var _status: AppStatusChip
 
 # Explore state
-var _search: SearchField
-var _category_flow: HFlowContainer
-var _category_buttons: Dictionary = {}
-var _results_list: VBoxContainer
-var _results_count: Label
-var _pickup: Dictionary = {}
-var _dropoff: Dictionary = {}
-var _pickup_label: Label
-var _dropoff_label: Label
-var _pickup_clear: AppButton
-var _dropoff_clear: AppButton
-var _fare_label: Label
-var _book_btn: AppButton
-var _active_category := ""
+var _request_list: VBoxContainer
+var _ride_offers: Array[Dictionary] = []
 
 
 class Backdrop extends Control:
@@ -108,17 +88,7 @@ func _build_all() -> void:
 	_xp_label = null
 	_start_btn = null
 	_status = null
-	_search = null
-	_category_flow = null
-	_category_buttons = {}
-	_results_list = null
-	_results_count = null
-	_pickup_label = null
-	_dropoff_label = null
-	_pickup_clear = null
-	_dropoff_clear = null
-	_fare_label = null
-	_book_btn = null
+	_request_list = null
 
 	theme = UIManager.theme
 	var backdrop := Backdrop.new()
@@ -154,15 +124,14 @@ func _build_all() -> void:
 	var nav_width := viewport_width - outer_margin * 2.0 if portrait_window else 460.0
 	_nav.custom_minimum_size = Vector2(maxf(nav_width, 280.0), 60)
 	nav_center.add_child(_nav)
-	_nav.add_item("home", "Home", "home")
-	_nav.add_item("explore", "Explore", "pin")
+	_nav.add_item("home", "Home", "car")
+	_nav.add_item("explore", "Explore", "route")
 	_nav.tab_selected.connect(_show_tab)
 
 	_show_tab(_active_tab, false)
 	_refresh_profile()
 	if _active_tab == "explore":
-		_refresh_trip_ui()
-		_refresh_results()
+		_refresh_ride_requests()
 
 
 # ---------------------------------------------------------------------------
@@ -347,8 +316,8 @@ func _build_side_column() -> Control:
 	var explore_btn := AppButton.new()
 	explore_btn.variant = "menu_secondary"
 	explore_btn.size_preset = "menu"
-	explore_btn.icon_name = "pin"
-	explore_btn.text = "Explore places"
+	explore_btn.icon_name = "route"
+	explore_btn.text = "Passenger rides"
 	explore_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	explore_btn.pressed.connect(func() -> void: _show_tab("explore"))
 	secondary_row.add_child(explore_btn)
@@ -525,328 +494,312 @@ func _build_explore_page() -> ScrollContainer:
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(center)
-
 	var wrap_box := VBoxContainer.new()
-	wrap_box.custom_minimum_size.x = 940
+	wrap_box.custom_minimum_size.x = minf(940.0, get_viewport_rect().size.x - 96.0)
 	center.add_child(wrap_box)
 
 	var card := AppCard.new()
-	card.padding = 20
+	card.padding = 22
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wrap_box.add_child(card)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 14)
+	card.add_child(content)
 
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
-	card.add_child(v)
-
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
+	content.add_child(header)
+	var title_box := VBoxContainer.new()
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_box.add_theme_constant_override("separation", 3)
+	header.add_child(title_box)
 	var title := Label.new()
-	title.text = "Explore Metro Manila"
+	title.text = "Passenger requests"
 	title.add_theme_font_override("font", DesignTokens.font("bold"))
 	title.add_theme_font_size_override("font_size", DesignTokens.FONT_TITLE)
-	v.add_child(title)
+	title_box.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "Search real places from OpenStreetMap across Manila Core, choose a pickup and destination, then book a passenger ride."
+	subtitle.text = "Accept a ride, pick up your passenger, then take them to their destination."
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	subtitle.add_theme_font_size_override("font_size", DesignTokens.FONT_SMALL)
 	subtitle.add_theme_color_override("font_color", p["text_muted"])
-	v.add_child(subtitle)
+	title_box.add_child(subtitle)
 
-	_search = SearchField.new()
-	_search.text_changed.connect(func(_text: String) -> void: _refresh_results())
-	v.add_child(_search)
+	var refresh := AppButton.new()
+	refresh.variant = "menu_secondary"
+	refresh.size_preset = "menu"
+	refresh.text = "Refresh"
+	refresh.icon_name = "route"
+	refresh.tooltip_text = "Find new passenger requests"
+	refresh.pressed.connect(_refresh_ride_requests)
+	header.add_child(refresh)
 
-	_category_flow = HFlowContainer.new()
-	_category_flow.add_theme_constant_override("h_separation", 6)
-	_category_flow.add_theme_constant_override("v_separation", 6)
-	v.add_child(_category_flow)
-	_rebuild_category_chips()
+	var area := HBoxContainer.new()
+	area.add_theme_constant_override("separation", 8)
+	content.add_child(area)
+	var area_icon := TextureRect.new()
+	area_icon.texture = DesignTokens.icon("location")
+	area_icon.custom_minimum_size = Vector2(16, 16)
+	area_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	area_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	area_icon.modulate = p["accent_text"]
+	area_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	area.add_child(area_icon)
+	var area_label := Label.new()
+	area_label.text = "MANILA CORE  ·  PASSENGER DRIVER"
+	area_label.add_theme_font_override("font", DesignTokens.font("semibold"))
+	area_label.add_theme_font_size_override("font_size", DesignTokens.FONT_CAPTION)
+	area_label.add_theme_color_override("font_color", p["accent_text"])
+	area.add_child(area_label)
+	content.add_child(HSeparator.new())
 
-	var trip_row := HBoxContainer.new()
-	trip_row.add_theme_constant_override("separation", 10)
-	v.add_child(trip_row)
-	var pickup_box := _make_trip_box("PICKUP", true)
-	trip_row.add_child(pickup_box["panel"])
-	var arrow := Label.new()
-	arrow.text = "→"
-	arrow.add_theme_color_override("font_color", p["text_subtle"])
-	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	trip_row.add_child(arrow)
-	var dropoff_box := _make_trip_box("DESTINATION", false)
-	trip_row.add_child(dropoff_box["panel"])
-
-	var action_row := HBoxContainer.new()
-	action_row.add_theme_constant_override("separation", 12)
-	v.add_child(action_row)
-	_fare_label = Label.new()
-	_fare_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_fare_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_fare_label.add_theme_font_size_override("font_size", DesignTokens.FONT_SMALL)
-	_fare_label.add_theme_color_override("font_color", p["text_muted"])
-	action_row.add_child(_fare_label)
-	_book_btn = AppButton.new()
-	_book_btn.variant = "primary"
-	_book_btn.size_preset = "md"
-	_book_btn.text = "Book ride"
-	_book_btn.icon_name = "route"
-	_book_btn.disabled = true
-	_book_btn.pressed.connect(_on_book_pressed)
-	action_row.add_child(_book_btn)
-
-	v.add_child(HSeparator.new())
-
-	var results_header := HBoxContainer.new()
-	v.add_child(results_header)
-	var results_title := Label.new()
-	results_title.text = "Places"
-	results_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	results_title.add_theme_font_override("font", DesignTokens.font("semibold"))
-	results_title.add_theme_font_size_override("font_size", DesignTokens.FONT_BODY)
-	results_header.add_child(results_title)
-	_results_count = Label.new()
-	_results_count.add_theme_font_size_override("font_size", DesignTokens.FONT_CAPTION)
-	_results_count.add_theme_color_override("font_color", p["text_muted"])
-	results_header.add_child(_results_count)
-
-	var results_scroll := ScrollContainer.new()
-	results_scroll.custom_minimum_size.y = 250
-	results_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	results_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	results_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	v.add_child(results_scroll)
-	_results_list = VBoxContainer.new()
-	_results_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_results_list.add_theme_constant_override("separation", 6)
-	results_scroll.add_child(_results_list)
+	_request_list = VBoxContainer.new()
+	_request_list.add_theme_constant_override("separation", 10)
+	content.add_child(_request_list)
+	var loading_label := Label.new()
+	loading_label.text = "Passenger requests will appear when you open this screen."
+	loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	loading_label.add_theme_font_size_override("font_size", DesignTokens.FONT_SMALL)
+	loading_label.add_theme_color_override("font_color", p["text_muted"])
+	_request_list.add_child(loading_label)
 	return scroll
 
 
-func _rebuild_category_chips() -> void:
-	if _category_flow == null:
+func _refresh_ride_requests() -> void:
+	if _request_list == null or not is_instance_valid(_request_list):
 		return
-	for c in _category_flow.get_children():
-		_category_flow.remove_child(c)
-		c.queue_free()
-	_category_buttons.clear()
-	var entries: Array = [["", "All"]]
-	for cat in NavigationManager.poi_categories(GameManager.DEFAULT_DISTRICT):
-		entries.append([cat, str(CATEGORY_TITLES.get(cat, cat.capitalize()))])
-	for entry in entries:
-		var id: String = entry[0]
-		var btn := AppButton.new()
-		btn.variant = "primary" if id == _active_category else "secondary"
-		btn.size_preset = "sm"
-		btn.text = entry[1]
-		btn.pressed.connect(func() -> void: _set_category(id))
-		_category_flow.add_child(btn)
-		_category_buttons[id] = btn
-
-
-func _set_category(id: String) -> void:
-	_active_category = id
-	for key in _category_buttons.keys():
-		var btn: AppButton = _category_buttons[key]
-		btn.variant = "primary" if key == id else "secondary"
-		btn.apply_style()
-	_refresh_results()
-
-
-func _make_trip_box(caption: String, is_pickup: bool) -> Dictionary:
-	var p := DesignTokens.palette(UIManager.dark())
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var sb := UiThemeBuilder.rounded_box(p["surface_alt"], DesignTokens.RADIUS_MD, p["border"], 1, 12, 9)
-	panel.add_theme_stylebox_override("panel", sb)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	panel.add_child(h)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 1)
-	h.add_child(v)
-	var cap := Label.new()
-	cap.text = caption
-	cap.add_theme_font_override("font", DesignTokens.font("semibold"))
-	cap.add_theme_font_size_override("font_size", 10)
-	cap.add_theme_color_override("font_color", p["accent_text"])
-	v.add_child(cap)
-	var value := Label.new()
-	value.add_theme_font_override("font", DesignTokens.font("medium"))
-	value.add_theme_font_size_override("font_size", DesignTokens.FONT_SMALL)
-	value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_child(value)
-	var clear := AppButton.new()
-	clear.variant = "ghost"
-	clear.size_preset = "sm"
-	clear.icon_name = "close"
-	clear.visible = false
-	clear.tooltip_text = "Clear"
-	clear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if is_pickup:
-		clear.pressed.connect(func() -> void: _clear_slot("pickup"))
-	else:
-		clear.pressed.connect(func() -> void: _clear_slot("dropoff"))
-	h.add_child(clear)
-	if is_pickup:
-		_pickup_label = value
-		_pickup_clear = clear
-	else:
-		_dropoff_label = value
-		_dropoff_clear = clear
-	return {"panel": panel, "value": value, "clear": clear}
-
-
-func _clear_slot(slot: String) -> void:
-	if slot == "pickup":
-		_pickup = {}
-	else:
-		_dropoff = {}
-	_refresh_trip_ui()
-	_refresh_results()
-
-
-func _slot_action_text() -> String:
-	if _pickup.is_empty():
-		return "Set pickup"
-	if _dropoff.is_empty():
-		return "Set destination"
-	return "New destination"
-
-
-func _choose_poi(poi: Dictionary) -> void:
-	var poi_id := str(poi.get("id", ""))
-	if _pickup.is_empty():
-		_pickup = poi
-	elif _dropoff.is_empty():
-		if not _pickup.is_empty() and poi_id == str(_pickup.get("id", "")):
-			UIManager.show_toast("Pickup and destination must be different places.", "warning")
-			return
-		_dropoff = poi
-	else:
-		if not _pickup.is_empty() and poi_id == str(_pickup.get("id", "")):
-			UIManager.show_toast("Pickup and destination must be different places.", "warning")
-			return
-		_dropoff = poi
-	_refresh_trip_ui()
-	_refresh_results()
-
-
-func _refresh_trip_ui() -> void:
-	if _pickup_label == null or not is_instance_valid(_pickup_label):
+	for child in _request_list.get_children():
+		_request_list.remove_child(child)
+		child.queue_free()
+	if BookingManager.has_active_booking():
+		_request_list.add_child(_build_active_ride_card())
 		return
-	var p := DesignTokens.palette(UIManager.dark())
-	var pickup_name := str(_pickup.get("name", ""))
-	var dropoff_name := str(_dropoff.get("name", ""))
-	_pickup_label.text = pickup_name if not pickup_name.is_empty() else "Choose a place below"
-	_pickup_label.add_theme_color_override("font_color", p["text"] if not pickup_name.is_empty() else p["text_subtle"])
-	_dropoff_label.text = dropoff_name if not dropoff_name.is_empty() else "Choose a place below"
-	_dropoff_label.add_theme_color_override("font_color", p["text"] if not dropoff_name.is_empty() else p["text_subtle"])
-	_pickup_clear.visible = not pickup_name.is_empty()
-	_dropoff_clear.visible = not dropoff_name.is_empty()
-
-	var can_book := false
-	if _pickup.is_empty() or _dropoff.is_empty():
-		_fare_label.text = "Select a pickup and destination to see the live fare estimate."
-		_fare_label.add_theme_color_override("font_color", p["text_muted"])
-		_book_btn.disabled = true
-	else:
-		var est := BookingManager.estimate_route(_pickup, _dropoff)
-		if bool(est.get("found", false)):
-			var quote: Dictionary = est["quote"]
-			var route: Dictionary = est["route"]
-			var minutes := maxf(float(route.get("duration_s", 0.0)) / 60.0, 1.0)
-			var km := float(route.get("distance_m", 0.0)) / 1000.0
-			_fare_label.text = "Est. fare %s · %.1f km · about %d min" % [EconomyManager.format_money(int(quote.get("total", 0))), km, int(round(minutes))]
-			_fare_label.add_theme_color_override("font_color", p["text"])
-			can_book = true
-		else:
-			_fare_label.text = "No drivable route found between these places."
-			_fare_label.add_theme_color_override("font_color", p["warning"])
-	_book_btn.disabled = not can_book or GameManager.state == GameManager.State.LOADING
-
-
-func _refresh_results() -> void:
-	if _results_list == null or not is_instance_valid(_results_list):
-		return
-	for c in _results_list.get_children():
-		_results_list.remove_child(c)
-		c.queue_free()
-	if _search == null:
-		return
-	var query := _search.text.strip_edges()
-	var results := NavigationManager.search_pois(query, _active_category, 24, GameManager.DEFAULT_DISTRICT)
-	var total := NavigationManager.poi_count(GameManager.DEFAULT_DISTRICT)
-	if _results_count != null:
-		if results.is_empty():
-			_results_count.text = "No places match this search"
-		else:
-			_results_count.text = "Showing %d of %s places" % [results.size(), _format_int(total)]
-	if results.is_empty():
-		var p := DesignTokens.palette(UIManager.dark())
+	_ride_offers = _generate_ride_offers()
+	if _ride_offers.is_empty():
 		var empty := Label.new()
-		empty.text = "Try a different keyword or category."
+		empty.text = "No drivable passenger requests are available right now. Refresh to check again."
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty.add_theme_font_size_override("font_size", DesignTokens.FONT_SMALL)
-		empty.add_theme_color_override("font_color", p["text_muted"])
-		_results_list.add_child(empty)
+		empty.add_theme_color_override("font_color", DesignTokens.palette(UIManager.dark())["text_muted"])
+		_request_list.add_child(empty)
 		return
-	for poi in results:
-		_results_list.add_child(_build_result_row(poi))
+	for offer in _ride_offers:
+		_request_list.add_child(_build_ride_offer_card(offer))
 
 
-func _build_result_row(poi: Dictionary) -> Control:
+func _generate_ride_offers() -> Array[Dictionary]:
+	var offers: Array[Dictionary] = []
+	var pois := NavigationManager.search_pois("", "", 2400, GameManager.DEFAULT_DISTRICT)
+	if pois.size() < 2:
+		return offers
+	var center := MapManager.district_center()
+	var driver_start := _dispatch_start_point(center)
+	var nearby: Array = pois.duplicate()
+	nearby.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return _ride_poi_point(a).distance_squared_to(center) < _ride_poi_point(b).distance_squared_to(center))
+	var pickup_pool := nearby.slice(0, mini(80, nearby.size()))
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var passengers := BookingManager.passengers()
+	var attempts := 0
+	while offers.size() < 4 and attempts < 72:
+		attempts += 1
+		var pickup: Dictionary = pickup_pool[rng.randi_range(0, pickup_pool.size() - 1)]
+		var dropoff: Dictionary = pois[rng.randi_range(0, pois.size() - 1)]
+		if str(pickup.get("id", "")) == str(dropoff.get("id", "")):
+			continue
+		var pickup_route := NavigationManager.find_route(driver_start, _ride_poi_point(pickup))
+		if not bool(pickup_route.get("found", false)):
+			continue
+		var estimate := BookingManager.estimate_route(pickup, dropoff)
+		if not bool(estimate.get("found", false)):
+			continue
+		var route: Dictionary = estimate["route"]
+		var distance_m := float(route.get("distance_m", 0.0))
+		if distance_m < 800.0 or distance_m > 18000.0:
+			continue
+		var passenger: PassengerData = passengers[offers.size() % passengers.size()] if not passengers.is_empty() else null
+		offers.append({"pickup": pickup, "dropoff": dropoff, "estimate": estimate, "pickup_distance_m": float(pickup_route.get("distance_m", 0.0)), "passenger": passenger})
+	return offers
+
+
+func _ride_poi_point(poi: Dictionary) -> Vector2:
+	return Vector2(float(poi.get("x", 0.0)), float(poi.get("z", 0.0)))
+
+
+func _dispatch_start_point(fallback: Vector2) -> Vector2:
+	var nearest := NavigationManager.nearest_node(fallback, 2500.0)
+	if nearest >= 0 and nearest < NavigationManager.nodes.size():
+		return NavigationManager.nodes[nearest]
+	return fallback
+
+
+func _build_ride_offer_card(offer: Dictionary) -> Control:
 	var p := DesignTokens.palette(UIManager.dark())
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiThemeBuilder.rounded_box(p["surface_alt"], DesignTokens.RADIUS_MD, p["border"], 1, 12, 8))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
-	panel.add_child(h)
+	var card := AppCard.new()
+	card.padding = 16
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 10)
+	card.add_child(body)
 
-	var marker := MapMarker.new()
-	marker.configure(str(poi.get("category", "place")))
-	marker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(marker)
+	var pickup: Dictionary = offer["pickup"]
+	var dropoff: Dictionary = offer["dropoff"]
+	var estimate: Dictionary = offer["estimate"]
+	var route: Dictionary = estimate["route"]
+	var quote: Dictionary = estimate["quote"]
+	var passenger: PassengerData = offer.get("passenger")
+	var passenger_name := passenger.display_name if passenger != null else "Manila commuter"
+	var fare_multiplier := passenger.fare_multiplier if passenger != null else 1.0
+	var estimated_fare := maxi(int(round(float(quote.get("total", 0)) * fare_multiplier)), int(BookingManager.fare_profile.minimum_fare))
 
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 0)
-	h.add_child(col)
-	var name_lbl := Label.new()
-	name_lbl.text = str(poi.get("name", "Unnamed place"))
-	name_lbl.add_theme_font_override("font", DesignTokens.font("semibold"))
-	name_lbl.add_theme_font_size_override("font_size", DesignTokens.FONT_BODY)
-	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_child(name_lbl)
-	var category := str(poi.get("category", "place"))
-	var street := str(poi.get("street", ""))
-	var sub_text := str(CATEGORY_TITLES.get(category, DesignTokens.category_label(category)))
-	if not street.is_empty():
-		sub_text += " · " + street
-	var sub_lbl := Label.new()
-	sub_lbl.text = sub_text
-	sub_lbl.add_theme_font_size_override("font_size", DesignTokens.FONT_CAPTION)
-	sub_lbl.add_theme_color_override("font_color", p["text_muted"])
-	sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	sub_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_child(sub_lbl)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	body.add_child(top)
+	var avatar := PanelContainer.new()
+	avatar.custom_minimum_size = Vector2(42, 42)
+	avatar.add_theme_stylebox_override("panel", UiThemeBuilder.rounded_box(p["accent_soft"], 21))
+	top.add_child(avatar)
+	var avatar_name := Label.new()
+	avatar_name.text = passenger_name.substr(0, 1).to_upper()
+	avatar_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	avatar_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	avatar_name.add_theme_font_override("font", DesignTokens.font("bold"))
+	avatar_name.add_theme_font_size_override("font_size", DesignTokens.FONT_SUBTITLE)
+	avatar_name.add_theme_color_override("font_color", p["accent_text"])
+	avatar.add_child(avatar_name)
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_theme_constant_override("separation", 1)
+	top.add_child(identity)
+	var name_label := Label.new()
+	name_label.text = passenger_name
+	name_label.add_theme_font_override("font", DesignTokens.font("semibold"))
+	name_label.add_theme_font_size_override("font_size", DesignTokens.FONT_BODY)
+	identity.add_child(name_label)
+	var type_label := Label.new()
+	type_label.text = "Passenger request  ·  %s" % (passenger.archetype.capitalize() if passenger != null else "Economy")
+	type_label.add_theme_font_size_override("font_size", DesignTokens.FONT_CAPTION)
+	type_label.add_theme_color_override("font_color", p["text_muted"])
+	identity.add_child(type_label)
+	var fare := Label.new()
+	fare.text = EconomyManager.format_money(estimated_fare)
+	fare.add_theme_font_override("font", DesignTokens.font("bold"))
+	fare.add_theme_font_size_override("font_size", DesignTokens.FONT_SUBTITLE)
+	fare.add_theme_color_override("font_color", p["accent_text"])
+	fare.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(fare)
 
-	var btn := AppButton.new()
-	btn.variant = "secondary"
-	btn.size_preset = "sm"
-	btn.text = _slot_action_text()
-	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	btn.pressed.connect(func() -> void: _choose_poi(poi))
-	h.add_child(btn)
-	return panel
+	var route_card := PanelContainer.new()
+	route_card.add_theme_stylebox_override("panel", UiThemeBuilder.rounded_box(p["surface_alt"], DesignTokens.RADIUS_MD, Color.TRANSPARENT, 0, 12, 10))
+	body.add_child(route_card)
+	var route_box := VBoxContainer.new()
+	route_box.add_theme_constant_override("separation", 7)
+	route_card.add_child(route_box)
+	route_box.add_child(_build_route_location("PICK UP", str(pickup.get("name", "Passenger pickup")), "location", p))
+	var connector := HSeparator.new()
+	connector.add_theme_stylebox_override("separator", UiThemeBuilder.box(p["border"], 0))
+	route_box.add_child(connector)
+	route_box.add_child(_build_route_location("DROP OFF", str(dropoff.get("name", "Destination")), "pin", p))
+
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 10)
+	body.add_child(footer)
+	var details := Label.new()
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.text = "Pickup %.1f km away  ·  trip %.1f km  ·  %d min" % [float(offer.get("pickup_distance_m", 0.0)) / 1000.0, float(route.get("distance_m", 0.0)) / 1000.0, int(round(float(route.get("duration_s", 0.0)) / 60.0))]
+	details.add_theme_font_size_override("font_size", DesignTokens.FONT_SMALL)
+	details.add_theme_color_override("font_color", p["text_muted"])
+	details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	footer.add_child(details)
+	var accept := AppButton.new()
+	accept.variant = "menu_primary"
+	accept.size_preset = "menu"
+	accept.text = "Accept ride"
+	accept.icon_name = "check"
+	accept.pressed.connect(func() -> void: _accept_ride_offer(offer))
+	footer.add_child(accept)
+	return card
 
 
-func _on_book_pressed() -> void:
-	if _pickup.is_empty() or _dropoff.is_empty():
+func _build_route_location(caption: String, place_name: String, icon_name: String, palette: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 9)
+	var icon := TextureRect.new()
+	icon.texture = DesignTokens.icon(icon_name)
+	icon.custom_minimum_size = Vector2(16, 16)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.modulate = palette["accent_text"]
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	var labels := VBoxContainer.new()
+	labels.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	labels.add_theme_constant_override("separation", 0)
+	row.add_child(labels)
+	var cap := Label.new()
+	cap.text = caption
+	cap.add_theme_font_size_override("font_size", 10)
+	cap.add_theme_font_override("font", DesignTokens.font("semibold"))
+	cap.add_theme_color_override("font_color", palette["text_subtle"])
+	labels.add_child(cap)
+	var place := Label.new()
+	place.text = place_name
+	place.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	place.add_theme_font_override("font", DesignTokens.font("medium"))
+	place.add_theme_font_size_override("font_size", DesignTokens.FONT_SMALL)
+	labels.add_child(place)
+	return row
+
+
+func _build_active_ride_card() -> Control:
+	var p := DesignTokens.palette(UIManager.dark())
+	var booking := BookingManager.active_booking
+	var card := AppCard.new()
+	card.padding = 18
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 10)
+	card.add_child(body)
+	var title := Label.new()
+	title.text = "Passenger ride in progress"
+	title.add_theme_font_override("font", DesignTokens.font("bold"))
+	title.add_theme_font_size_override("font_size", DesignTokens.FONT_SUBTITLE)
+	body.add_child(title)
+	var passenger := Label.new()
+	passenger.text = "%s  ·  %s" % [BookingManager.passenger_display_name(), BookingManager.status_label()]
+	passenger.add_theme_font_size_override("font_size", DesignTokens.FONT_SMALL)
+	passenger.add_theme_color_override("font_color", p["text_muted"])
+	body.add_child(passenger)
+	body.add_child(_build_route_location("PICK UP", NavigationManager.get_poi_by_id(booking.pickup_location_id).get("name", "Pickup"), "location", p))
+	body.add_child(_build_route_location("DROP OFF", NavigationManager.get_poi_by_id(booking.dropoff_location_id).get("name", "Destination"), "pin", p))
+	var resume := AppButton.new()
+	resume.variant = "menu_primary"
+	resume.size_preset = "menu"
+	resume.text = "Continue driving"
+	resume.icon_name = "car"
+	resume.pressed.connect(_resume_active_ride)
+	body.add_child(resume)
+	return card
+
+
+func _accept_ride_offer(offer: Dictionary) -> void:
+	if BookingManager.has_active_booking():
+		UIManager.show_toast("Finish your current passenger ride first.", "warning")
 		return
-	if _book_btn != null:
-		_book_btn.disabled = true
-	GameManager.start_career(GameManager.DEFAULT_DISTRICT, {"pickup": _pickup, "dropoff": _dropoff})
+	var pickup: Dictionary = offer.get("pickup", {})
+	var dropoff: Dictionary = offer.get("dropoff", {})
+	var passenger: PassengerData = offer.get("passenger")
+	if pickup.is_empty() or dropoff.is_empty():
+		return
+	var request := {"pickup": pickup, "dropoff": dropoff}
+	if passenger != null:
+		request["passenger_id"] = String(passenger.id)
+	GameManager.start_career(GameManager.DEFAULT_DISTRICT, request)
+
+
+func _resume_active_ride() -> void:
+	GameManager.start_career(GameManager.DEFAULT_DISTRICT)
 
 
 func _on_start_pressed() -> void:
@@ -885,11 +838,7 @@ func _refresh_profile() -> void:
 	if _start_btn != null:
 		var resume := BookingManager.has_active_booking()
 		_start_btn.text = "Resume Ride" if resume else "Start Driving"
-		_start_btn.icon_name = "route" if resume else "play"
-		_start_btn._apply_icon()
 		_start_btn.disabled = loading
-	if _book_btn != null:
-		_refresh_trip_ui()
 
 	if _status != null:
 		if BookingManager.has_active_booking():
@@ -903,16 +852,13 @@ func _refresh_profile() -> void:
 
 func _on_booking_changed() -> void:
 	_refresh_profile()
+	if _active_tab == "explore":
+		_refresh_ride_requests()
 
 
 func _on_game_state_changed(new_state: int) -> void:
 	if _start_btn != null:
 		_start_btn.disabled = new_state == GameManager.State.LOADING
-	if _book_btn != null:
-		_book_btn.disabled = new_state == GameManager.State.LOADING or _pickup.is_empty() or _dropoff.is_empty()
-		if _book_btn.disabled and new_state == GameManager.State.LOADING:
-			return
-		_refresh_trip_ui()
 
 
 func _on_setting_changed(_key: String, _value: Variant) -> void:
@@ -938,8 +884,7 @@ func _show_tab(id: String, rebuild_lists: bool = true) -> void:
 	if _nav != null:
 		_nav.set_active(id)
 	if id == "explore" and rebuild_lists:
-		_refresh_trip_ui()
-		_refresh_results()
+		_refresh_ride_requests()
 
 
 func _open_settings() -> void:

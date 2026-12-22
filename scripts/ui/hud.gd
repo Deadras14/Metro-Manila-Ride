@@ -505,7 +505,7 @@ func _update_trip_ui(pos: Vector2 = Vector2.INF) -> void:
 		_trip_status_label.text = "FREE ROAM"
 		_trip_status_label.add_theme_color_override("font_color", p["accent_text"])
 		_trip_detail_label.text = "Manila Core"
-		_trip_sub_label.text = "Explore places in the main menu to book a passenger ride."
+		_trip_sub_label.text = "Check passenger requests in the main menu when you’re ready for a fare."
 		_trip_icon.modulate = p["accent_text"]
 		return
 	_trip_status_label.text = BookingManager.status_label().to_upper()

@@ -27,7 +27,7 @@
 - `scripts/ui/branding.gd` (`Branding.logo()`, `Branding.app_icon()`, `Branding.app_icon_small()`) is the static accessor used by the main menu, loading screen and future splash screens.
 
 ## Screens
-- `scenes/main_menu.tscn` (`scripts/ui/main_menu.gd`): Home dashboard, Explore POI dispatch, Garage/Vehicles, Settings modal.
+- `scenes/main_menu.tscn` (`scripts/ui/main_menu.gd`): Home dashboard, passenger request board with pickup/drop-off offer cards, Garage/Vehicles, Settings modal.
 - Main menu layout uses a two-column dashboard on desktop and stacks its panels in portrait windows. Its hero contains a lightweight 3D low-poly Manila street vignette, lit and framed in `scripts/ui/low_poly_menu_stage.gd`, using the existing Kenney sedan and Quaternius character assets with generated city blocks, road, and palms. Passenger/driver role, district, driver profile, ride actions, Explore, Garage, and Settings remain connected to their existing systems.
 - `scripts/ui/hud.gd`: In-game trip card, wallet, speed/street readout, touch controls, pause overlay.
 - `scripts/ui/settings_panel.gd`: Theme toggle, quality preset, camera shake, touch controls, audio volume.

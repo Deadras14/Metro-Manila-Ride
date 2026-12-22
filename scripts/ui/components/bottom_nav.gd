@@ -73,17 +73,21 @@ func _refresh_styles() -> void:
 			btn.add_theme_color_override("icon_pressed_color", p["accent_text"])
 			var sb := UiThemeBuilder.rounded_box(p["accent_soft"], DesignTokens.RADIUS_MD)
 			btn.add_theme_stylebox_override("normal", sb)
+			btn.add_theme_stylebox_override("hover", UiThemeBuilder.rounded_box(p["accent_soft"].lightened(0.045), DesignTokens.RADIUS_MD))
 			btn.add_theme_stylebox_override("pressed", sb)
+			btn.add_theme_stylebox_override("focus", UiThemeBuilder.rounded_box(p["accent_soft"], DesignTokens.RADIUS_MD, p["accent"], 1))
 		else:
 			btn.add_theme_color_override("font_color", p["text_muted"])
 			btn.add_theme_color_override("font_hover_color", p["text"])
 			btn.add_theme_color_override("font_pressed_color", p["text"])
 			btn.add_theme_color_override("font_focus_color", p["text"])
 			btn.add_theme_color_override("icon_normal_color", p["text_muted"])
-			btn.add_theme_color_override("icon_hover_color", p["text"])
+			btn.add_theme_color_override("icon_hover_color", p["accent_text"])
 			btn.add_theme_color_override("icon_pressed_color", p["text"])
-			btn.add_theme_stylebox_override("normal", UiThemeBuilder.rounded_box(Color.TRANSPARENT, DesignTokens.RADIUS_MD))
-			btn.add_theme_stylebox_override("pressed", UiThemeBuilder.rounded_box(p["surface_alt"], DesignTokens.RADIUS_MD))
+			btn.add_theme_stylebox_override("normal", UiThemeBuilder.rounded_box(Color.TRANSPARENT, 12))
+			btn.add_theme_stylebox_override("hover", UiThemeBuilder.rounded_box(p["surface_alt"], 12))
+			btn.add_theme_stylebox_override("pressed", UiThemeBuilder.rounded_box(p["accent_soft"], 12))
+			btn.add_theme_stylebox_override("focus", UiThemeBuilder.rounded_box(Color.TRANSPARENT, 12, p["accent"], 1))
 
 
 func _apply_panel_style() -> void:

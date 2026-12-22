@@ -66,3 +66,8 @@
 - Replaced the flat logo/map hero with a live 3D low-poly Manila street vignette using the existing sedan and character models, custom city blocks, tropical palms, lane marks, and stylized lighting. Kept the passenger/driver profile and existing ride, Explore, Garage, and Settings flows.
 - Expanded the hero and retained portrait-aware stacking in the shared responsive container.
 - Rendered in Godot at 1280×720 and 390×844 window sizes. Both scene loads completed without logged script errors. Portrait stacking was observed; the small-window screenshot is scaled by the project's 1280×720 canvas setup and does not establish physical Android readability or touch comfort.
+
+### Passenger Request Board (2026-12-23)
+- Replaced manual pickup/destination setup in Explore with passenger ride offer cards built from real Manila Core POIs. Offers show passenger identity, pickup, destination, estimated fare, pickup distance and trip time; accepting starts the existing booking flow with the displayed passenger, then guides the driver to pickup and onward to drop-off.
+- Home/Explore navigation now uses car/route icons and distinct selected, hover and focus states. The HUD free-roam hint points drivers to passenger requests.
+- The current booking lifecycle marks pickup when the driver enters the pickup radius. Visible passenger spawning and the full passenger interaction remain future booking-system work; this UI does not claim those features are implemented.

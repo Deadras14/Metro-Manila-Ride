@@ -119,7 +119,7 @@ func _is_night() -> bool:
 	return int(hour) >= 21 or int(hour) < 5
 
 
-func request_ride(pickup: Dictionary, dropoff: Dictionary) -> BookingData:
+func request_ride(pickup: Dictionary, dropoff: Dictionary, requested_passenger_id: StringName = &"") -> BookingData:
 	if active_booking != null:
 		booking_failed.emit("Finish or cancel the current booking first.")
 		return null
@@ -140,7 +140,9 @@ func request_ride(pickup: Dictionary, dropoff: Dictionary) -> BookingData:
 
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var passenger := _pick_passenger(rng)
+	var passenger := passenger_by_id(String(requested_passenger_id)) if not requested_passenger_id.is_empty() else null
+	if passenger == null:
+		passenger = _pick_passenger(rng)
 	var quote := fare_profile.quote(distance, 0.0, _is_night())
 	var passenger_mult := passenger.fare_multiplier if passenger != null else 1.0
 	var total := maxi(int(round(float(quote["total"]) * passenger_mult)), int(fare_profile.minimum_fare))
