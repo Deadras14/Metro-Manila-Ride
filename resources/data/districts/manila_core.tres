@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DistrictData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/district_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"manila_core"
+display_name = "Manila Core"
+description = "Intramuros, Ermita, Malate, Paco, Quiapo, Binondo, Tondo, Sampaloc and Santa Ana."
+center = Vector2(625.67, 220.98)
+bounds = Rect2(-3145.67, -4481.33, 7542.67, 9404.62)
+source_min_lon = 120.955
+source_min_lat = 14.555
+source_max_lon = 121.025
+source_max_lat = 14.64
+unlock_level = 1
+map_ready = true
+chunk_count = 1238
+building_count = 152758
+poi_count = 12138
+nav_node_count = 21763
+nav_edge_count = 28252
+phase = "0"

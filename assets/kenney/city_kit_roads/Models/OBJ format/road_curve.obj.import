@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://1jr0t2dtdvhq"
+path="res://.godot/imported/road_curve.obj-53d2a07f05156d54bc00b5e6467a44d7.mesh"
+
+[deps]
+
+files=["res://.godot/imported/road_curve.obj-53d2a07f05156d54bc00b5e6467a44d7.mesh"]
+
+source_file="res://assets/kenney/city_kit_roads/Models/OBJ format/road_curve.obj"
+dest_files=["res://.godot/imported/road_curve.obj-53d2a07f05156d54bc00b5e6467a44d7.mesh", "res://.godot/imported/road_curve.obj-53d2a07f05156d54bc00b5e6467a44d7.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

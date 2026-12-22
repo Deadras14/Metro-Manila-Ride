@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://hb8tich23mav"
+path="res://.godot/imported/bridge_pillarWide.obj-a2f2d616d9f32d33960e0f944612d8bc.mesh"
+
+[deps]
+
+files=["res://.godot/imported/bridge_pillarWide.obj-a2f2d616d9f32d33960e0f944612d8bc.mesh"]
+
+source_file="res://assets/kenney/city_kit_roads/Models/OBJ format/bridge_pillarWide.obj"
+dest_files=["res://.godot/imported/bridge_pillarWide.obj-a2f2d616d9f32d33960e0f944612d8bc.mesh", "res://.godot/imported/bridge_pillarWide.obj-a2f2d616d9f32d33960e0f944612d8bc.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

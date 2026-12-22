@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DistrictData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/district_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bgc_makati"
+display_name = "BGC - Makati"
+description = "Bonifacio Global City, Makati CBD and Guadalupe."
+center = Vector2(6282.83, 4369.658)
+bounds = Rect2(0, 0, 0, 0)
+source_min_lon = 121.01
+source_min_lat = 14.535
+source_max_lon = 121.075
+source_max_lat = 14.585
+unlock_level = 5
+map_ready = false
+chunk_count = 0
+building_count = 0
+poi_count = 0
+nav_node_count = 0
+nav_edge_count = 0
+phase = "future"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FareProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fare_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"standard_fare"
+display_name = "Standard Ride Fare"
+currency = "PHP"
+currency_symbol = "₱"
+base_fare = 45.0
+per_km = 15.0
+per_minute = 2.0
+minimum_fare = 65.0
+platform_fee_percent = 0.12
+night_multiplier = 1.15
+surge_multiplier = 1.0
+average_speed_kph = 22.0
+included_waiting_minutes = 3.0
+waiting_per_minute = 3.0

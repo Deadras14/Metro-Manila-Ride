@@ -1,0 +1,53 @@
+# Phase Progress — Metro Manila Ride
+
+## Phase 0: Master Foundation & Core Systems
+- [x] Repository setup & directory architecture.
+- [x] Asset organization (Kenney, Quaternius, Poly Haven, Map GPKG).
+- [x] Map conversion pipeline (`tools/build_map.py` & `gpkg_reader.py`).
+- [x] Map processed output (`assets/map/processed/` chunks, nav graph, POIs).
+- [x] Data resource definitions & `.tres` generation (vehicles, passengers, fares, upgrades, progression).
+- [x] Core autoload managers (settings, save, audio, economy, progression, maintenance, vehicle, player, map, navigation, world, booking, ui, game).
+- [x] UI Design System (`design_tokens.gd`, `ui_theme_builder.gd`, reusable components).
+- [x] Main menu, settings panel, vehicle garage, and in-game HUD.
+- [x] World streaming chunk builder, material library, and projection logic.
+- [x] Vehicle arcade controller, chase camera, and guidance route ribbon.
+- [x] Official game logo and app icon integration (`assets/UI/branding/`, square icons 1024/512/256/128/192, Android adaptive 432 foreground/background, `export_presets.cfg` launcher icons, `BrandingConfig` centralized resource, boot splash + main menu + loading screen verified with rendered screenshots; duplicate `assets/branding/key_art.png` and `icon.svg` removed).
+- [x] Documentation suite creation (`GAME_DESIGN.md`, `ARCHITECTURE.md`, `ASSET_INVENTORY.md`, `ASSET_LICENSES.md`, `ASSET_INTEGRATION.md`, `MAP_PIPELINE.md`, `MAP_DATA_DICTIONARY.md`, `SAVE_SYSTEM.md`, `UI_DESIGN_SYSTEM.md`, `PHASE_PROGRESS.md`, `TECHNICAL_DECISIONS.md`).
+- [x] Phase 0 & 1 headless QA validation passed (`--quit` boot, `runtime_probe.tscn`, `world_probe.tscn`, `drive_probe.tscn` — 0 errors).
+
+### Verified Fixes & Known Notes
+- Renamed `StatusIndicator` → `AppStatusChip` (`scripts/ui/components/status_indicator.gd`) to avoid Godot 4.8 native class collision.
+- Fixed `scripts/vehicle/vehicle_base.gd` syntax errors and separated inline GDScript out of `scripts/vehicle/starter_sedan.tscn` into `scripts/vehicle/starter_sedan_setup.gd`.
+- Implemented `PlayerCharacter` (`scripts/player/player_character.gd`) and wired `VehicleController` + `PlayerCharacter` spawning and vehicle enter/exit in `scripts/world/game_world.gd`.
+- Fixed untyped `Basis` inference in `scripts/world/chase_camera.gd`.
+- **Supplied archive note:** `Kenney Nature Kit` and `Kenney Building Kit` were not present in `assets/_archives/`; urban/suburban structures are covered by `Quaternius Downtown City MegaKit` and `Kenney City Kit Suburban`.
+- **Audio note:** `AudioManager` bus routing is active; audio clips are not yet shipped in Phase 0.
+
+## Phase 1: Player Controller and Vehicle Driving System
+- [x] Player character (`PlayerCharacter`, CharacterBody3D): walking, running, smooth rotation, procedural idle/walk bob, camera follow when on foot.
+- [x] Starter vehicle: reusable `BaseVehicle` (`scripts/vehicle/base_vehicle.tscn`) and `StarterSedan` (`scripts/vehicle/starter_sedan.tscn`) scenes using the Kenney `sedan.glb` model.
+- [x] Vehicle physics (`VehicleController`): acceleration, braking, reverse, speed-sensitive steering, handbrake, wheel spin + front-wheel steering visuals, body roll, mass/condition/fuel data, collision (`move_and_slide()` against static layer 1), speed limit.
+- [x] Third-person `ChaseCamera`: smooth follow, adjustable distance/height, walking vs driving modes, 3 driving presets (`C` key / camera button), raycast collision handling, speed-reactive FOV.
+- [x] Vehicle interaction: approach prompt, `E` / touch button enter and exit, player hidden and physics disabled while driving, safe exit beside driver door, single-owner transition handling in `GameWorld` (no duplicate input).
+- [x] PC InputMap: `W/A/S/D/Arrows`, `Space` handbrake, `E` interact, `H` horn, `C` camera, `L` headlights, `Q`/`R` indicators, `Esc` pause.
+- [x] Android touch controls: left/right steering buttons OR draggable `VirtualSteeringWheel` (`steering_mode` setting), accelerate/brake pedals, handbrake, horn, camera, headlights, left/right indicators, contextual Enter/Exit button; large touch targets with press states; “Always show touch controls” desktop-testing option.
+- [x] Vehicle audio (`VehicleAudio` + `AudioManager`): engine idle/rev loops, braking, horn, indicator tick, door open/close, collision; clips are procedural Phase 1 placeholders in `assets/audio/sfx/`.
+- [x] Driving HUD: speed km/h, gear `P/D/R`, fuel % placeholder, condition % placeholder, headlight & indicator status, camera/horn/handbrake/pause controls, interaction prompt; wired to `MaintenanceManager`/`VehicleManager` for future fuel/repair phases.
+- [x] `VehicleData` extended with `mass_kg`, `steering_angle_deg`, `wheel_radius_m`, `fuel_consumption_l_per_100km`, `engine_health`, `tire_health`, `battery_health`, `oil_condition`, `default_owned`.
+- [x] Scene integration: `GameWorld` instantiates `StarterSedan` scene; isolated development test track `scenes/dev_test_track.tscn` with Kenney City Kit Roads and `StaticBody3D` barriers.
+- [x] Automated QA: `tools/validation/phase1_probe.tscn` (19 checks, 0 errors) and `tools/validation/dev_track_probe.tscn` (collision + steering wheel, 0 errors); Phase 0 probes re-run clean.
+- [x] Documentation updated (`ARCHITECTURE.md`, `ASSET_INTEGRATION.md`, `PHASE_PROGRESS.md`, `TECHNICAL_DECISIONS.md`).
+
+### Phase 1 Known Notes / Limitations
+- **Skeletal animation:** the free Quaternius `Superhero_Male_FullBody.gltf` ships with 0 animation clips; idle/walk/run are currently expressed procedurally (bob/sway). Real locomotion clips can be added without changing `PlayerCharacter`'s interface.
+- **Streamed map colliders:** `ChunkBuilder` builds visual meshes only (no trimesh colliders), so solid vehicle collision is verified in `scenes/dev_test_track.tscn`; adding simplified building colliders to streamed chunks is recommended for Phase 2 (Metro Manila world).
+- **Physical suspension:** vehicle uses the documented kinematic controller rather than `VehicleBody3D`/`VehicleWheel3D` (see `TECHNICAL_DECISIONS.md`); wheel visuals rotate/steer and body roll is applied visually.
+- **Placeholder audio:** sound effects are procedurally generated WAV placeholders; replace with licensed recordings in a later polish pass.
+- **Touch controls on desktop:** hidden unless a touchscreen is detected or “Always show touch controls” is enabled in Settings.
+
+### Phase 1 Verification Run (2026-12-22)
+- Ran `tools/validation/phase1_probe.tscn` in Godot 4.8 headless against the project autoloads and real `game_world.tscn`: **19 checks passed, 0 errors**. This covered walking, entry/exit, acceleration, braking, reverse, steering, handbrake, wheel rotation, gear/lights/indicator state, camera follow, collision configuration, HUD and audio stream presence, plus booking/save regressions.
+- Ran `tools/validation/dev_track_probe.tscn`: **0 errors**; confirmed solid barrier collision and the virtual steering wheel is instantiated in wheel mode.
+- Ran `tools/validation/runtime_probe.tscn`: **0 errors**; all 14 autoloads, profile load/save, world preparation, navigation graph, booking and guidance points passed.
+- The touch layout was validated through the instantiated controls and wheel-mode probe. Physical Android device input and visual comfort across device aspect ratios were not tested in this run.
+- Initial sandboxed run could not write Godot `user://` files; rerunning with writable Godot user data passed save validation. This was an execution permission issue, not a project save failure.

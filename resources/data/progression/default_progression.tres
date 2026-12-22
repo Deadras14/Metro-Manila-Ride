@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ProgressionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/progression_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"default_progression"
+max_level = 50
+base_xp = 100
+xp_growth = 1.35
+level_titles = PackedStringArray("Biyahero Rookie", "Street Driver", "City Navigator", "Metro Pro", "Fleet Mentor")
+rating_floor = 4.0

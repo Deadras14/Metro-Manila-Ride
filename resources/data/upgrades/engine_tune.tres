@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="VehicleUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vehicle_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"engine_tune"
+display_name = "Engine Tune"
+description = "Intake and ECU tune for stronger acceleration."
+slot = "performance"
+cost = 12000
+required_level = 2
+effects = {
+"acceleration": 1.2, "top_speed_kph": 8.0
+}
+compatible_categories = PackedStringArray("sedan", "taxi", "suv", "van")
+icon_name = "performance"

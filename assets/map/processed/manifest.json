@@ -1,0 +1,211 @@
+{
+ "pipeline_version": "0.1.0",
+ "generated_utc": "2026-12-22T08:53:52Z",
+ "source": {
+  "file": "res://assets/map/raw/planet_120.651,14.444_121.555,15.081-geopackage/planet_120.651,14.444_121.555,15.081.gpkg",
+  "format": "OpenStreetMap GeoPackage (BBBike extract, GDAL)",
+  "crs": "EPSG:4326 (WGS 84 geographic)",
+  "source_bbox": {
+   "min_lon": 120.651,
+   "min_lat": 14.444,
+   "max_lon": 121.555,
+   "max_lat": 15.081
+  },
+  "attribution": "Map data (c) OpenStreetMap contributors, ODbL 1.0",
+  "layers": {
+   "lines": {
+    "data_type": "features",
+    "srs_id": 4326,
+    "declared_extent": {
+     "min_lon": 119.3859494,
+     "min_lat": 6.221536999999999,
+     "max_lon": 126.6787549999999,
+     "max_lat": 15.9910648
+    },
+    "feature_count": 309671
+   },
+   "multilinestrings": {
+    "data_type": "features",
+    "srs_id": 4326,
+    "declared_extent": {
+     "min_lon": 120.2114653,
+     "min_lat": 6.221536999999999,
+     "max_lon": 126.6787549999999,
+     "max_lat": 15.9910648
+    },
+    "feature_count": 1201
+   },
+   "multipolygons": {
+    "data_type": "features",
+    "srs_id": 4326,
+    "declared_extent": {
+     "min_lon": 120.6351133,
+     "min_lat": 14.1471719,
+     "max_lon": 121.7593717,
+     "max_lat": 15.1150383
+    },
+    "feature_count": 1921661
+   },
+   "other_relations": {
+    "data_type": "features",
+    "srs_id": 4326,
+    "declared_extent": {
+     "min_lon": 120.646482,
+     "min_lat": 14.4321386,
+     "max_lon": 121.5285307,
+     "max_lat": 15.09323129999999
+    },
+    "feature_count": 3465
+   },
+   "points": {
+    "data_type": "features",
+    "srs_id": 4326,
+    "declared_extent": {
+     "min_lon": 119.386887,
+     "min_lat": 6.9006133,
+     "max_lon": 125.6635658,
+     "max_lat": 15.9910648
+    },
+    "feature_count": 230339
+   }
+  },
+  "field_mapping": {
+   "points": [
+    "id",
+    "geom",
+    "osm_id",
+    "name",
+    "barrier",
+    "highway",
+    "ref",
+    "address",
+    "is_in",
+    "place",
+    "man_made",
+    "other_tags"
+   ],
+   "lines": [
+    "id",
+    "geom",
+    "osm_id",
+    "name",
+    "highway",
+    "waterway",
+    "aerialway",
+    "barrier",
+    "man_made",
+    "railway",
+    "z_order",
+    "other_tags"
+   ],
+   "multipolygons": [
+    "id",
+    "geom",
+    "osm_id",
+    "osm_way_id",
+    "name",
+    "type",
+    "aeroway",
+    "amenity",
+    "admin_level",
+    "barrier",
+    "boundary",
+    "building",
+    "craft",
+    "geological",
+    "historic",
+    "land_area",
+    "landuse",
+    "leisure",
+    "man_made",
+    "military",
+    "natural",
+    "office",
+    "place",
+    "shop",
+    "sport",
+    "tourism",
+    "other_tags"
+   ]
+  }
+ },
+ "coordinate_system": {
+  "name": "MetroManilaLocalENU",
+  "type": "local tangent plane ENU anchored on WGS84 ellipsoid",
+  "origin": {
+   "lat": 14.5995,
+   "lon": 120.9842,
+   "description": "Manila City Hall / Kilometer Zero reference"
+  },
+  "earth_model": {
+   "a": 6378137.0,
+   "f": 0.0033528106647474805
+  },
+  "godot_axes": {
+   "+X": "East (m)",
+   "+Y": "Up (m)",
+   "-Z": "North (m)"
+  },
+  "notes": "Converted with WGS84 geodetic -> ECEF -> ENU; no raw lat/lon is used as a world coordinate."
+ },
+ "chunking": {
+  "chunk_size_m": 256.0,
+  "grid_origin": "local (0,0)",
+  "format": "res://assets/map/processed/chunks/<cx>_<cz>.json"
+ },
+ "district_ids": [
+  "manila_core"
+ ],
+ "districts": {
+  "manila_core": {
+   "name": "Manila Core",
+   "chunk_count": 1238,
+   "building_count": 152758,
+   "poi_count": 12138,
+   "nav": {
+    "file": "nav/manila_core.json",
+    "nodes": 21763,
+    "edges": 28252
+   },
+   "center": {
+    "lat": 14.597503,
+    "lon": 120.990007,
+    "x": 625.67,
+    "z": 220.98
+   }
+  },
+  "quezon_circle": {
+   "name": "Quezon City Circle",
+   "center": {
+    "x": 6011.375,
+    "z": -3928.636,
+    "lat": 14.635,
+    "lon": 121.04
+   }
+  },
+  "bgc_makati": {
+   "name": "BGC - Makati",
+   "center": {
+    "x": 6282.83,
+    "z": 4369.658,
+    "lat": 14.56,
+    "lon": 121.0425
+   }
+  },
+  "pasay_bay": {
+   "name": "Pasay Bay Area",
+   "center": {
+    "x": 625.141,
+    "z": 7966.395,
+    "lat": 14.5275,
+    "lon": 120.99
+   }
+  }
+ },
+ "poi_count": 12138,
+ "stats": {
+  "districts_generated": 1,
+  "chunks_total": 1238
+ },
+ "license": "OpenStreetMap data is (c) OpenStreetMap contributors, licensed under ODbL 1.0."
+}

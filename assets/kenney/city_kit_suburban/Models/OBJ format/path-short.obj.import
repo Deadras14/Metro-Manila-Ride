@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://8bwaq6l6l8xe"
+path="res://.godot/imported/path-short.obj-89c9049f45d8dcf514a04b23223d5974.mesh"
+
+[deps]
+
+files=["res://.godot/imported/path-short.obj-89c9049f45d8dcf514a04b23223d5974.mesh"]
+
+source_file="res://assets/kenney/city_kit_suburban/Models/OBJ format/path-short.obj"
+dest_files=["res://.godot/imported/path-short.obj-89c9049f45d8dcf514a04b23223d5974.mesh", "res://.godot/imported/path-short.obj-89c9049f45d8dcf514a04b23223d5974.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

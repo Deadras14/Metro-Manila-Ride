@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PassengerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/passenger_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"senior"
+display_name = "Senior Citizen"
+description = "Older passengers who value careful driving and door-to-door assistance."
+archetype = "senior"
+fare_multiplier = 0.9
+patience_seconds = 180.0
+rating_sensitivity = 1.2
+prefers_quiet = false
+luggage_kg = 2.0
+active_hours = PackedStringArray("morning", "afternoon")
+spawn_weight = 0.1

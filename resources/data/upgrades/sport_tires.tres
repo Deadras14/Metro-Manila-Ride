@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="VehicleUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vehicle_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sport_tires"
+display_name = "Sport Tires"
+description = "Grippier compound for sharper cornering."
+slot = "tires"
+cost = 9500
+required_level = 1
+effects = {
+"handling": 0.12
+}
+compatible_categories = PackedStringArray("sedan", "taxi", "suv", "suv_luxury", "van", "delivery_van")
+icon_name = "tires"

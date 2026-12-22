@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PassengerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/passenger_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"student"
+display_name = "University Student"
+description = "Students travelling between campuses, dormitories and transit terminals."
+archetype = "student"
+fare_multiplier = 0.85
+patience_seconds = 150.0
+rating_sensitivity = 1.1
+prefers_quiet = true
+luggage_kg = 8.0
+active_hours = PackedStringArray("morning", "afternoon", "evening")
+spawn_weight = 0.25
+model_scene = ExtResource("2")

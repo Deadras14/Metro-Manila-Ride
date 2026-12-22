@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PassengerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/passenger_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/quaternius/universal_base_characters/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"professional"
+display_name = "Corporate Professional"
+description = "Professionals heading to Makati, BGC and Ortigas offices. Business-class preferences."
+archetype = "professional"
+fare_multiplier = 1.35
+patience_seconds = 90.0
+rating_sensitivity = 1.3
+prefers_quiet = true
+luggage_kg = 3.0
+active_hours = PackedStringArray("morning", "evening")
+spawn_weight = 0.2
+model_scene = ExtResource("2")

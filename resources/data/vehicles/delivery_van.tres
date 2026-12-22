@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vehicle_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kenney/car_kit/Models/GLB format/delivery.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"delivery_van"
+display_name = "Delivery Van"
+description = "Panel van prepared for the future Delivery Rider career (food, grocery and parcel delivery)."
+category = "delivery"
+model_scene = ExtResource("2")
+model_scale = 1.0
+seats = 2
+trunk_capacity_kg = 650.0
+top_speed_kph = 125.0
+acceleration = 6.5
+handling = 0.75
+braking = 0.95
+base_price = 640000
+unlock_level = 3
+supported_careers = PackedStringArray("delivery_rider")
+base_condition = 100.0
+fuel_capacity_l = 45.0
+daily_upkeep = 200

@@ -1,0 +1,14 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Source archives and the original GeoPackage are kept locally; runtime assets
+# and processed map data are tracked instead.
+/assets/_archives/
+/assets/map/raw/
+
+# Local editor and machine files
+.DS_Store
+.claude/settings.local.json
+__pycache__/
+*.py[cod]

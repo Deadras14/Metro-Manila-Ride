@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vehicle_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kenney/car_kit/Models/GLB format/taxi.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"taxi"
+display_name = "Klasiko Taxi"
+description = "A familiar yellow-and-white city taxi silhouette. Quick to spot in traffic, easy to handle."
+category = "taxi"
+model_scene = ExtResource("2")
+model_scale = 1.0
+seats = 4
+trunk_capacity_kg = 45.0
+top_speed_kph = 140.0
+acceleration = 8.5
+handling = 1.05
+braking = 1.0
+base_price = 185000
+unlock_level = 2
+supported_careers = PackedStringArray("passenger_driver")
+base_condition = 100.0
+fuel_capacity_l = 45.0
+daily_upkeep = 120

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BrandingConfig" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/branding_config.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/UI/branding/Metro Manila Ride_ Skyline Drive.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/UI/branding/app_icon_512.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/UI/branding/app_icon_256.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+game_title = "METRO MANILA RIDE"
+tagline = "Drive the streets of Metro Manila"
+logo = ExtResource("2")
+logo_aspect = 1.5
+app_icon = ExtResource("3")
+app_icon_small = ExtResource("4")
+brand_navy = Color(0.043, 0.071, 0.125, 1)
+brand_accent = Color(0.231373, 0.509804, 0.964706, 1)

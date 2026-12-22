@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DistrictData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/district_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pasay_bay"
+display_name = "Pasay Bay Area"
+description = "Pasay, MOA Complex, Entertainment City and NAIA approach."
+center = Vector2(625.141, 7966.395)
+bounds = Rect2(0, 0, 0, 0)
+source_min_lon = 120.965
+source_min_lat = 14.5
+source_max_lon = 121.015
+source_max_lat = 14.555
+unlock_level = 4
+map_ready = false
+chunk_count = 0
+building_count = 0
+poi_count = 0
+nav_node_count = 0
+nav_edge_count = 0
+phase = "future"

@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_character.gd" id="1"]
+
+[node name="PlayerCharacter" type="CharacterBody3D"]
+transform_local_identity = true
+script = ExtResource("1")

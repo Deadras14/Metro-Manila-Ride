@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PassengerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/passenger_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"commuter"
+display_name = "City Commuter"
+description = "Office and service workers who ride across the metro daily. Fair fares, quick pickups."
+archetype = "commuter"
+fare_multiplier = 1.0
+patience_seconds = 120.0
+rating_sensitivity = 1.0
+prefers_quiet = false
+luggage_kg = 5.0
+active_hours = PackedStringArray("morning", "afternoon", "evening")
+spawn_weight = 0.45

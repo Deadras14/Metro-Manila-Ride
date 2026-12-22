@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="VehicleUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vehicle_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cargo_rack"
+display_name = "Modular Cargo Rack"
+description = "Adds lockable cargo capacity for deliveries and airport luggage."
+slot = "utility"
+cost = 11000
+required_level = 2
+effects = {
+"trunk_capacity_kg": 40.0
+}
+compatible_categories = PackedStringArray("suv", "van", "delivery_van")
+icon_name = "utility"

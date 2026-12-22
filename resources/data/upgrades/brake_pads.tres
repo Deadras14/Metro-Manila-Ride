@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="VehicleUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vehicle_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"brake_pads"
+display_name = "Performance Brakes"
+description = "Upgraded pads and rotors for shorter stopping distances."
+slot = "brakes"
+cost = 8500
+required_level = 1
+effects = {
+"braking": 0.15
+}
+compatible_categories = PackedStringArray("sedan", "taxi", "suv", "suv_luxury", "van", "delivery_van")
+icon_name = "brakes"

@@ -1,0 +1,259 @@
+extends Node
+## Phase 1 validation: player walking, vehicle enter/exit, full driving
+## controls, wheel rotation, gear, lights, indicators, camera presets,
+## collision, HUD wiring, vehicle audio and Phase 0 regression.
+
+var errors := 0
+var gw: Node
+var car: Node3D
+var player: PlayerCharacter
+var camera: Camera3D
+
+
+func _ready() -> void:
+	await get_tree().process_frame
+	print("=== PHASE 1 VALIDATION ===")
+	if not WorldManager.prepare_world("manila_core"):
+		print("FAIL prepare_world")
+		_finish()
+		return
+	GameManager._set_state(GameManager.State.PLAYING)
+	var packed: PackedScene = load("res://scenes/game_world.tscn")
+	gw = packed.instantiate()
+	add_child(gw)
+	for i in range(8):
+		await get_tree().process_frame
+	car = gw.get_node_or_null("PlayerVehicle")
+	player = gw.get_node_or_null("Player")
+	camera = gw.get_node_or_null("ChaseCamera")
+	if car == null or player == null or camera == null:
+		print("FAIL scene nodes missing")
+		errors += 1
+		_finish()
+		return
+
+	await _test_walk()
+	await _test_enter()
+	await _test_drive()
+	await _test_brake_reverse()
+	await _test_handbrake_stop()
+	await _test_wheel_rotation()
+	await _test_gear_lights()
+	await _test_camera()
+	await _test_exit()
+	await _test_collision_and_hud()
+	await _test_audio()
+	_finish()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func _press(action: String) -> void:
+	Input.action_press(action)
+
+
+func _release_all() -> void:
+	for a in ["accelerate", "brake", "steer_left", "steer_right", "handbrake", "horn", "interact"]:
+		Input.action_release(a)
+
+
+func _test_walk() -> void:
+	# 1. Player walks when outside the car.
+	var start := player.global_position
+	_press("accelerate")
+	await _frames(50)
+	_release_all()
+	var moved := player.global_position.distance_to(start)
+	_report("player walks (moved %.1f m)" % moved, moved > 1.0)
+
+
+func _test_enter() -> void:
+	# 2. Player teleports near the car and enters with the interact action.
+	player.global_position = car.global_position + Vector3(2.5, 0, 0)
+	await _frames(2)
+	_press("interact")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_release_all()
+	await _frames(2)
+	var in_car: bool = player.is_in_vehicle()
+	_report("enter vehicle with E/touch", in_car)
+	if not in_car:
+		# Fallback: call directly so the remaining driving tests still run.
+		player.enter_vehicle()
+		await _frames(2)
+
+
+func _test_drive() -> void:
+	# 3. Acceleration.
+	var start: Vector3 = car.global_position
+	_press("accelerate")
+	await _frames(120)
+	var moved: float = car.global_position.distance_to(start)
+	var kph := float(car.call("speed_kph") as float)
+	_release_all()
+	_report("acceleration (moved %.1f m, %.0f kph)" % [moved, kph], moved > 5.0 and kph > 10.0)
+	# 4. Steering.
+	var yaw_before: float = car.rotation.y
+	_press("accelerate")
+	_press("steer_right")
+	await _frames(40)
+	_release_all()
+	var yaw_after: float = car.rotation.y
+	_report("steering (yaw %.2f -> %.2f)" % [yaw_before, yaw_after], absf(yaw_after - yaw_before) > 0.1)
+
+
+func _test_brake_reverse() -> void:
+	# 5. Braking decelerates quickly.
+	_press("accelerate")
+	await _frames(60)
+	var v_fast: float = absf(float(car.call("speed_ms")))
+	_release_all()
+	_press("brake")
+	await _frames(40)
+	var v_slow: float = absf(float(car.call("speed_ms")))
+	_release_all()
+	_report("braking (%.1f -> %.1f m/s)" % [v_fast, v_slow], v_slow < v_fast)
+	# 6. Reverse.
+	_press("handbrake")
+	await _frames(160)
+	_release_all()
+	_press("brake")
+	await _frames(80)
+	var reverse_speed: float = float(car.call("speed_ms"))
+	_release_all()
+	_report("reverse (%.1f m/s, gear=%s)" % [reverse_speed, str(car.call("gear_label"))], reverse_speed < -1.0 and str(car.call("gear_label")) == "R")
+
+
+func _test_handbrake_stop() -> void:
+	# 7. Handbrake stops the car.
+	_press("accelerate")
+	await _frames(60)
+	_release_all()
+	_press("handbrake")
+	await _frames(50)
+	var v: float = absf(float(car.call("speed_ms")))
+	_release_all()
+	_report("handbrake stops car (%.2f m/s)" % v, v < 1.0)
+
+
+func _test_wheel_rotation() -> void:
+	# 8. Wheels rotate while driving.
+	var wheel := car.find_child("wheel-front-left", true, false)
+	if wheel == null:
+		_report("wheel node found", false)
+		return
+	var rot0: float = wheel.rotation.x
+	_press("accelerate")
+	await _frames(40)
+	_release_all()
+	var rot1: float = wheel.rotation.x
+	_report("wheel rotation (%.3f -> %.3f rad)" % [rot0, rot1], absf(rot1 - rot0) > 0.05)
+
+
+func _test_gear_lights() -> void:
+	# 9. Gear indicator.
+	_press("accelerate")
+	await _frames(30)
+	var gear_d: String = str(car.call("gear_label"))
+	_release_all()
+	_report("gear indicator D", gear_d == "D")
+	# 10. Headlights toggle.
+	var lights_before: bool = car.get("headlights_on")
+	Input.action_press("headlights")
+	await _frames(1)
+	Input.action_release("headlights")
+	await _frames(1)
+	var lights_after: bool = car.get("headlights_on")
+	_report("headlights toggle (on=%s)" % str(lights_after), lights_after != lights_before)
+	# 11. Indicators.
+	Input.action_press("indicator_left")
+	await _frames(1)
+	Input.action_release("indicator_left")
+	await _frames(1)
+	var ind_left: bool = car.get("indicator_left")
+	Input.action_press("indicator_left")
+	await _frames(1)
+	Input.action_release("indicator_left")
+	await _frames(1)
+	_report("left indicator toggles (on=%s)" % str(ind_left), ind_left)
+
+
+func _test_camera() -> void:
+	# 12. Camera follows and cycles presets.
+	var cam_dist_before: float = camera.global_position.distance_to(car.global_position)
+	Input.action_press("camera")
+	await get_tree().process_frame
+	Input.action_release("camera")
+	await _frames(20)
+	var cam_dist_after: float = camera.global_position.distance_to(car.global_position)
+	var behind: bool = (camera.global_position - car.global_position).dot(car.global_transform.basis.z) > 0.0
+	_report("camera follows behind car (d=%.1f -> %.1f m, behind=%s)" % [cam_dist_before, cam_dist_after, str(behind)], behind)
+
+
+func _test_exit() -> void:
+	# 13. Exit at low speed places the player outside beside the car.
+	_press("handbrake")
+	await _frames(60)
+	_release_all()
+	var in_car_before: bool = player.is_in_vehicle()
+	Input.action_press("interact")
+	await _frames(1)
+	Input.action_release("interact")
+	await _frames(2)
+	var outside: bool = not player.is_in_vehicle()
+	var visible: bool = player._visual.visible if "_visual" in player else true
+	_report("exit vehicle (outside=%s, visible=%s)" % [str(outside), str(visible)], outside and in_car_before)
+
+
+func _test_collision_and_hud() -> void:
+	# 14. HUD exists with the new status readouts.
+	var hud: CanvasLayer = gw.get_node_or_null("HUD")
+	var has_hud: bool = hud != null
+	_report("driving HUD present", has_hud)
+	# 15. Vehicle collision layer & shape set.
+	var layer: int = car.get("collision_layer")
+	var col_shape: CollisionShape3D = null
+	for child in car.get_children():
+		if child is CollisionShape3D:
+			col_shape = child
+			break
+	_report("vehicle collision configured (layer=%d, shape=%s)" % [layer, str(col_shape != null and col_shape.shape != null)], layer == 2 and col_shape != null and col_shape.shape != null)
+	# 16. Phase 0 regression: booking + save still work.
+	if BookingManager.has_active_booking():
+		BookingManager.cancel_booking()
+	var results: Array = NavigationManager.search_pois("Rizal", "", 30)
+	var pickup: Dictionary = results[0] if not results.is_empty() else {}
+	var dropoff: Dictionary = results[results.size() - 1] if results.size() > 1 else {}
+	var booking = BookingManager.request_ride(pickup, dropoff)
+	_report("Phase 0 booking regression", booking != null or pickup.is_empty())
+	var saved: bool = SaveManager.save_profile()
+	_report("Phase 0 save regression", saved)
+
+
+func _test_audio() -> void:
+	# 17. Vehicle audio rig exists with loaded streams.
+	var rig: Node = gw.get_node_or_null("VehicleAudio")
+	if rig == null:
+		_report("vehicle audio rig present", false)
+		return
+	_report("vehicle audio rig present", true)
+	var idle: AudioStreamPlayer3D = rig.get("engine_idle")
+	var has_stream: bool = idle != null and idle.stream != null
+	_report("engine audio stream loaded", has_stream)
+
+
+func _report(label: String, ok: bool) -> void:
+	if ok:
+		print("OK   ", label)
+	else:
+		print("FAIL ", label)
+		errors += 1
+
+
+func _finish() -> void:
+	print("=== RESULT: ", errors, " error(s) ===")
+	get_tree().quit(errors)

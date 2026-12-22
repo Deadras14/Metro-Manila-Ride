@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="VehicleUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vehicle_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"comfort_package"
+display_name = "Comfort Package"
+description = "Better air conditioning and suspension for higher passenger ratings."
+slot = "comfort"
+cost = 15000
+required_level = 2
+effects = {
+"passenger_comfort": 0.15
+}
+compatible_categories = PackedStringArray("sedan", "suv", "suv_luxury", "van")
+icon_name = "comfort"

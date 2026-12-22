@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DistrictData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/district_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"quezon_circle"
+display_name = "Quezon City Circle"
+description = "Quezon Memorial Circle, Diliman, UP Campus and surrounding barangays."
+center = Vector2(6011.375, -3928.636)
+bounds = Rect2(0, 0, 0, 0)
+source_min_lon = 120.99
+source_min_lat = 14.6
+source_max_lon = 121.09
+source_max_lat = 14.67
+unlock_level = 3
+map_ready = false
+chunk_count = 0
+building_count = 0
+poi_count = 0
+nav_node_count = 0
+nav_edge_count = 0
+phase = "future"
