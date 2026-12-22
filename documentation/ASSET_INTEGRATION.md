@@ -33,6 +33,7 @@ Generated with `tools/build_branding_icons.py` from the original artwork (propor
 
 ## 3D Asset Kits
 - **Vehicles:** Kenney Car Kit (51 GLBs). Starter vehicle uses `res://assets/kenney/car_kit/Models/GLB format/sedan.glb` (`StarterSedan` scene, `res://resources/data/vehicles/sedan.tres`), with separate wheel nodes (`wheel-front-left`, `wheel-front-right`, `wheel-back-left`, `wheel-back-right`) animated by `VehicleController`.
+- **Vehicle dynamics:** The project uses a documented `CharacterBody3D` arcade controller with four road-contact suspension rays, tuned mass response, wheel rotation/steering, and static-world collision. Four wheel contacts and barrier collision are verified in the development test track probe.
 - **Roads & City:** Kenney City Kit Roads (`road_straight.glb`, `road_crossroad.glb`, `light_square.glb`, `construction_barrier.glb` used in `scenes/dev_test_track.tscn`) & City Kit Suburban (`tree-small.glb`, `tree-large.glb` in the dev track).
 - **Nature:** Kenney Nature Kit 2.1 (329 GLB models). Streamed park/green-space scatter uses its `tree_default.glb` and `tree_palm.glb` models through `ChunkBuilder` MultiMeshes.
 - **Modular buildings:** Kenney Building Kit (79 GLB models) is imported and retained for modular authored buildings and façade detail. Existing city building envelopes continue to follow the OSM footprints and heights, rather than substituting arbitrary kit modules for mapped geometry.

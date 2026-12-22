@@ -28,8 +28,9 @@ var _bob_time := 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
-	collision_layer = 1
-	collision_mask = 0
+	# World geometry is layer 1; the vehicle is layer 2.
+	collision_layer = 4
+	collision_mask = 3
 	_build_visual()
 	_build_collision()
 

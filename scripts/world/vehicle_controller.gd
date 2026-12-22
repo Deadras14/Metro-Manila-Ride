@@ -18,8 +18,12 @@ const REVERSE_FRACTION := 0.32
 const FUEL_L_PER_M := 0.0001
 const WEAR_FLUSH_METERS := 20.0
 const SAVE_EVERY_METERS := 160.0
+const SUSPENSION_REST_DISTANCE := 0.54
+const SUSPENSION_TRAVEL := 0.16
+const SUSPENSION_RAY_UP := 0.30
+const SUSPENSION_RAY_LENGTH := 0.90
 
-enum Gear { PARK, DRIVE, REVERSE }
+enum Gear { PARK, REVERSE, NEUTRAL, DRIVE }
 
 @export var vehicle_data: VehicleData = null
 
@@ -51,12 +55,18 @@ var indicator_right := false:
 			state_changed.emit()
 
 var _speed: float = 0.0
+var _gear: Gear = Gear.PARK
 var _yaw: float = 0.0
 var _steer_smooth: float = 0.0
 var _distance_accum: float = 0.0
 var _unsaved_m: float = 0.0
 var _visual: Node3D = null
 var _wheels: Array[MeshInstance3D] = []
+var _wheel_rest_positions: Array[Vector3] = []
+var _wheel_rest_y: Array[float] = []
+var _wheel_suspension_offsets: Array[float] = []
+var _wheel_suspension_velocities: Array[float] = []
+var _suspension_contacts := 0
 var _wheel_spin := 0.0
 var _headlight_l: OmniLight3D = null
 var _headlight_r: OmniLight3D = null
@@ -75,10 +85,12 @@ func _ready() -> void:
 	vehicle_data = data
 	if data != null:
 		vehicle_id = String(data.id)
+		var mass_kg := maxf(data.mass_kg, 500.0)
+		var mass_response := sqrt(1250.0 / mass_kg)
 		max_speed = clampf(VehicleManager.effective_stat(vehicle_id, "top_speed_kph") / 3.6, 18.0, 55.0)
-		acceleration = clampf(1.8 + VehicleManager.effective_stat(vehicle_id, "acceleration") * 0.58, 3.0, 12.0)
+		acceleration = clampf((1.8 + VehicleManager.effective_stat(vehicle_id, "acceleration") * 0.58) * mass_response, 2.5, 13.0)
 		handling = clampf(VehicleManager.effective_stat(vehicle_id, "handling"), 0.5, 1.6)
-		brake_power = clampf(6.0 + VehicleManager.effective_stat(vehicle_id, "braking") * 3.0, 5.0, 16.0)
+		brake_power = clampf((6.0 + VehicleManager.effective_stat(vehicle_id, "braking") * 3.0) * sqrt(mass_response), 4.5, 17.0)
 	global_position = WorldManager.spawn_position()
 	_yaw = WorldManager.spawn_yaw()
 	rotation.y = _yaw
@@ -131,10 +143,58 @@ func _build_visual(data: VehicleData) -> void:
 
 func _collect_wheels(root: Node3D) -> void:
 	_wheels.clear()
+	_wheel_rest_positions.clear()
+	_wheel_rest_y.clear()
+	_wheel_suspension_offsets.clear()
+	_wheel_suspension_velocities.clear()
 	for name in ["wheel-front-left", "wheel-front-right", "wheel-back-left", "wheel-back-right"]:
 		var w := root.find_child(name, true, false) as MeshInstance3D
 		if w != null and w is MeshInstance3D:
 			_wheels.append(w)
+			_wheel_rest_positions.append(to_local(w.global_position))
+			_wheel_rest_y.append(w.position.y)
+			_wheel_suspension_offsets.append(0.0)
+			_wheel_suspension_velocities.append(0.0)
+
+
+func _update_suspension(delta: float) -> void:
+	_suspension_contacts = 0
+	if _wheels.is_empty() or not is_inside_tree():
+		global_position.y = move_toward(global_position.y, 0.0, delta)
+		return
+	var space := get_world_3d().direct_space_state
+	var offsets: Array[float] = []
+	var excluded: Array[RID] = [get_rid()]
+	var sum := 0.0
+	for i in _wheels.size():
+		var wheel := _wheels[i]
+		var mount := global_transform * _wheel_rest_positions[i]
+		var ray_origin := mount + Vector3.UP * SUSPENSION_RAY_UP
+		var ray_end := ray_origin - Vector3.UP * SUSPENSION_RAY_LENGTH
+		var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end, 1, excluded)
+		query.collide_with_areas = false
+		var hit := space.intersect_ray(query)
+		var offset := 0.0
+		if not hit.is_empty():
+			var distance := ray_origin.distance_to(hit["position"] as Vector3)
+			offset = clampf(SUSPENSION_REST_DISTANCE - distance, -SUSPENSION_TRAVEL, SUSPENSION_TRAVEL)
+			_suspension_contacts += 1
+		# A damped spring moves the wheel toward its raycast target without a
+		# hard snap when the surface height changes between streamed road pieces.
+		var spring_accel := (offset - _wheel_suspension_offsets[i]) * 46.0 - _wheel_suspension_velocities[i] * 12.0
+		_wheel_suspension_velocities[i] += spring_accel * delta
+		_wheel_suspension_offsets[i] = clampf(_wheel_suspension_offsets[i] + _wheel_suspension_velocities[i] * delta, -SUSPENSION_TRAVEL, SUSPENSION_TRAVEL)
+		var wheel_offset: float = _wheel_suspension_offsets[i]
+		wheel.position.y = _wheel_rest_y[i] + wheel_offset
+		offsets.append(wheel_offset)
+		sum += wheel_offset
+	var average := sum / float(offsets.size())
+	global_position.y = move_toward(global_position.y, average * 0.28, delta * 0.7)
+	if _visual != null and offsets.size() >= 4:
+		var front := (offsets[0] + offsets[1]) * 0.5
+		var rear := (offsets[2] + offsets[3]) * 0.5
+		var pitch := clampf((rear - front) * 0.45, -0.08, 0.08)
+		_visual.rotation.x = lerpf(_visual.rotation.x, pitch, clampf(delta * 8.0, 0.0, 1.0))
 
 
 func _attach_lights(root: Node3D) -> void:
@@ -161,13 +221,38 @@ func _physics_process(delta: float) -> void:
 	var brake := Input.get_action_strength("brake") if controls_enabled else 0.0
 	var steer := (Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")) if controls_enabled else 0.0
 	var handbrake := Input.is_action_pressed("handbrake") if controls_enabled else true
+	if controls_enabled and Input.is_action_just_pressed("gear_neutral"):
+		_gear = Gear.NEUTRAL
+	if controls_enabled and Input.is_action_just_pressed("gear_park") and absf(_speed) < 0.4:
+		_gear = Gear.PARK
+		_speed = 0.0
 
 	if throttle > 0.01:
-		_speed += acceleration * throttle * delta
-	elif brake > 0.01:
-		if _speed > 0.4:
-			_speed -= brake_power * brake * delta
+		if _gear in [Gear.PARK, Gear.NEUTRAL] and absf(_speed) < 0.4:
+			_gear = Gear.DRIVE
+		if _gear in [Gear.PARK, Gear.NEUTRAL]:
+			_speed = move_toward(_speed, 0.0, brake_power * delta)
+		elif _gear == Gear.REVERSE and _speed < -0.4:
+			_speed += brake_power * throttle * delta
+			if _speed >= -0.4:
+				_gear = Gear.DRIVE
 		else:
+			if _gear == Gear.REVERSE:
+				_gear = Gear.DRIVE
+			_speed += acceleration * throttle * delta
+	elif brake > 0.01:
+		if _gear == Gear.PARK:
+			_speed = move_toward(_speed, 0.0, brake_power * delta)
+		elif _gear == Gear.NEUTRAL:
+			_speed = move_toward(_speed, 0.0, brake_power * delta)
+		elif _speed > 0.4:
+			_speed -= brake_power * brake * delta
+		elif _gear == Gear.REVERSE:
+			_speed -= acceleration * 0.55 * brake * delta
+		elif _speed < -0.4:
+			_speed += brake_power * brake * delta
+		else:
+			_gear = Gear.REVERSE
 			_speed -= acceleration * 0.55 * brake * delta
 	else:
 		_speed = move_toward(_speed, 0.0, (1.6 + absf(_speed) * 0.14) * delta)
@@ -182,9 +267,10 @@ func _physics_process(delta: float) -> void:
 
 	_steer_smooth = lerpf(_steer_smooth, steer, clampf(delta * 7.5, 0.0, 1.0))
 	var speed_ratio := clampf(absf(_speed) / max_speed, 0.0, 1.0)
-	var grip := clampf(absf(_speed) / 4.5, 0.0, 1.0)
+	var speed_grip := clampf(absf(_speed) / 4.5, 0.0, 1.0)
+	var tire_grip := lerpf(0.55, 1.0, MaintenanceManager.component_health(vehicle_id, "tire_health") / 100.0)
 	var high_speed_damp := lerpf(1.0, 0.42, speed_ratio)
-	var turn_rate := 2.05 * handling * grip * high_speed_damp
+	var turn_rate := 2.05 * handling * speed_grip * tire_grip * high_speed_damp
 	if handbrake:
 		turn_rate *= 1.35
 	var direction_sign := 1.0 if _speed >= 0.0 else -1.0
@@ -196,7 +282,7 @@ func _physics_process(delta: float) -> void:
 	velocity = forward * _speed
 	velocity.y = 0.0
 	move_and_slide()
-	global_position.y = 0.0
+	_update_suspension(delta)
 	if _collision_cooldown > 0.0:
 		_collision_cooldown -= delta
 	# Solid collision with world geometry (static layer 1).
@@ -276,9 +362,19 @@ func indicator_blink_on() -> bool:
 
 
 func gear() -> int:
-	if absf(_speed) < 0.4:
-		return Gear.PARK
-	return Gear.DRIVE if _speed > 0.0 else Gear.REVERSE
+	return _gear
+
+
+func suspension_contact_count() -> int:
+	return _suspension_contacts
+
+
+func select_park() -> bool:
+	if absf(_speed) >= 0.4:
+		return false
+	_gear = Gear.PARK
+	_speed = 0.0
+	return true
 
 
 func gear_label() -> String:
@@ -287,6 +383,8 @@ func gear_label() -> String:
 			return "D"
 		Gear.REVERSE:
 			return "R"
+		Gear.NEUTRAL:
+			return "N"
 	return "P"
 
 
@@ -299,6 +397,8 @@ func _flush_distance(save_now: bool) -> void:
 	MaintenanceManager.consume_fuel(vehicle_id, d * FUEL_L_PER_M)
 	if save_now or _unsaved_m >= SAVE_EVERY_METERS:
 		_unsaved_m = 0.0
+		if MapManager.has_world():
+			SaveManager.update_world_checkpoint(MapManager.active_district_id, pos2d(), _yaw, Vector2.ZERO, false, false)
 		SaveManager.save_profile()
 
 

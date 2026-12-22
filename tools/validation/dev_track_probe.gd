@@ -26,6 +26,12 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	print("OK   dev_test_track loaded (car, player, hud)")
+	var suspension_contacts := int(car.call("suspension_contact_count"))
+	if suspension_contacts > 0:
+		print("OK   custom suspension is contacting the track (%d/4 wheels)" % suspension_contacts)
+	else:
+		print("FAIL custom suspension did not contact the test track")
+		errors += 1
 
 	var wheel_node := hud.find_child("SteeringWheel", true, false)
 	if wheel_node == null:

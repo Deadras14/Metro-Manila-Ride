@@ -34,24 +34,26 @@
 - The supplied asset set does not contain separate Kenney Nature Kit or Kenney Building Kit archives. This remains recorded as an asset availability limit; the existing Suburban and Quaternius kits provide the available vegetation and building assets.
 
 ## Phase 1: Player Controller and Vehicle Driving System
+**Status:** Godot runtime and regression probes pass. Full Phase 1 sign-off is pending physical Android touch and multi-aspect-ratio testing, which is not available in this environment.
+
 - [x] Player character (`PlayerCharacter`, CharacterBody3D): walking, running, smooth rotation, procedural idle/walk bob, camera follow when on foot.
 - [x] Starter vehicle: reusable `BaseVehicle` (`scripts/vehicle/base_vehicle.tscn`) and `StarterSedan` (`scripts/vehicle/starter_sedan.tscn`) scenes using the Kenney `sedan.glb` model.
-- [x] Vehicle physics (`VehicleController`): acceleration, braking, reverse, speed-sensitive steering, handbrake, wheel spin + front-wheel steering visuals, body roll, mass/condition/fuel data, collision (`move_and_slide()` against static layer 1), speed limit.
+- [x] Vehicle physics (`VehicleController`): acceleration, direction-aware braking/reverse, speed-sensitive/tire-health steering, handbrake, four-ray spring suspension, wheel spin + front-wheel steering visuals, body roll, mass response, collision (`move_and_slide()` against static layer 1), speed limit.
 - [x] Third-person `ChaseCamera`: smooth follow, adjustable distance/height, walking vs driving modes, 3 driving presets (`C` key / camera button), raycast collision handling, speed-reactive FOV.
 - [x] Vehicle interaction: approach prompt, `E` / touch button enter and exit, player hidden and physics disabled while driving, safe exit beside driver door, single-owner transition handling in `GameWorld` (no duplicate input).
-- [x] PC InputMap: `W/A/S/D/Arrows`, `Space` handbrake, `E` interact, `H` horn, `C` camera, `L` headlights, `Q`/`R` indicators, `Esc` pause.
+- [x] PC InputMap: `W/A/S/D/Arrows`, `Space` handbrake, `E` interact, `H` horn, `C` camera, `L` headlights, `Q`/`R` indicators, `P` Park, `N` Neutral, `Esc` pause.
 - [x] Android touch controls: left/right steering buttons OR draggable `VirtualSteeringWheel` (`steering_mode` setting), accelerate/brake pedals, handbrake, horn, camera, headlights, left/right indicators, contextual Enter/Exit button; large touch targets with press states; “Always show touch controls” desktop-testing option.
 - [x] Vehicle audio (`VehicleAudio` + `AudioManager`): engine idle/rev loops, braking, horn, indicator tick, door open/close, collision; clips are procedural Phase 1 placeholders in `assets/audio/sfx/`.
-- [x] Driving HUD: speed km/h, gear `P/D/R`, fuel % placeholder, condition % placeholder, headlight & indicator status, camera/horn/handbrake/pause controls, interaction prompt; wired to `MaintenanceManager`/`VehicleManager` for future fuel/repair phases.
-- [x] `VehicleData` extended with `mass_kg`, `steering_angle_deg`, `wheel_radius_m`, `fuel_consumption_l_per_100km`, `engine_health`, `tire_health`, `battery_health`, `oil_condition`, `default_owned`.
+- [x] Driving HUD: speed km/h, actual gear `P/R/N/D`, fuel, aggregate condition, engine and tire health, headlight & indicator status, camera/horn/handbrake/pause controls, interaction prompt; wired to the shared managers.
+- [x] `VehicleData` extended with `mass_kg`, `transmission_type`, `steering_angle_deg`, `wheel_radius_m`, `fuel_consumption_l_per_100km`, `engine_health`, `tire_health`, `battery_health`, `oil_condition`, `brake_condition`, and ownership.
 - [x] Scene integration: `GameWorld` instantiates `StarterSedan` scene; isolated development test track `scenes/dev_test_track.tscn` with Kenney City Kit Roads and `StaticBody3D` barriers.
-- [x] Automated QA: `tools/validation/phase1_probe.tscn` (19 checks, 0 errors) and `tools/validation/dev_track_probe.tscn` (collision + steering wheel, 0 errors); Phase 0 probes re-run clean.
+- [x] Automated QA: `tools/validation/phase1_probe.tscn` (gameplay, checkpoint round-trip, booking and audio) and `tools/validation/dev_track_probe.tscn` (four suspension contacts, solid collision and steering wheel); see current verification below.
 - [x] Documentation updated (`ARCHITECTURE.md`, `ASSET_INTEGRATION.md`, `PHASE_PROGRESS.md`, `TECHNICAL_DECISIONS.md`).
 
 ### Phase 1 Known Notes / Limitations
 - **Skeletal animation:** the free Quaternius `Superhero_Male_FullBody.gltf` ships with 0 animation clips; idle/walk/run are currently expressed procedurally (bob/sway). Real locomotion clips can be added without changing `PlayerCharacter`'s interface.
 - **Streamed map colliders:** Phase 2 now creates static trimesh shapes for roads and mapped building surfaces per streamed chunk; both district smoke tests found collision shapes. Android collision cost has not yet been profiled.
-- **Physical suspension:** vehicle uses the documented kinematic controller rather than `VehicleBody3D`/`VehicleWheel3D` (see `TECHNICAL_DECISIONS.md`); wheel visuals rotate/steer and body roll is applied visually.
+- **Transmission:** Automatic is active by default with tested `P`/`R`/`N`/`D`; optional manual configuration is represented in `VehicleData` but manual shifting is not implemented.
 - **Placeholder audio:** sound effects are procedurally generated WAV placeholders; replace with licensed recordings in a later polish pass.
 - **Touch controls on desktop:** hidden unless a touchscreen is detected or “Always show touch controls” is enabled in Settings.
 
@@ -61,6 +63,11 @@
 - Ran `tools/validation/runtime_probe.tscn`: **0 errors**; all 14 autoloads, profile load/save, world preparation, navigation graph, booking and guidance points passed.
 - The touch layout was validated through the instantiated controls and wheel-mode probe. Physical Android device input and visual comfort across device aspect ratios were not tested in this run.
 - Initial sandboxed run could not write Godot `user://` files; rerunning with writable Godot user data passed save validation. This was an execution permission issue, not a project save failure.
+
+### Phase 1 Foundation Verification Update (2026-12-23)
+- Ran `phase1_probe.tscn` with `MMR_GODOT_TEST_SAVE_DIR=/private/tmp/mmr_phase1_qa_saves`: **0 errors**. This tests player movement and entry/exit, acceleration/braking/reverse and braking while reversing, steering, handbrake, wheel rotation, P/R/N/D, synthetic touch steering, camera, HUD, world checkpoint profile/file round-trip, safe-position restore, older-profile defaults, booking, and audio. The isolated test directory keeps the existing player profile untouched.
+- Ran `dev_track_probe.tscn`: **0 errors**. All four suspension rays contacted the test track, and the sedan collided with its static barrier.
+- Physical Android device input, multi-aspect-ratio touch layout QA, and target-device performance profiling have not been performed.
 
 ### Main Menu Visual Refresh (2026-12-23)
 - Replaced the flat logo/map hero with a live 3D low-poly Manila street vignette using the existing sedan and character models, custom city blocks, tropical palms, lane marks, and stylized lighting. Kept the passenger/driver profile and existing ride, Explore, Garage, and Settings flows.

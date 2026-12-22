@@ -39,6 +39,7 @@ func _ready() -> void:
 	await _test_handbrake_stop()
 	await _test_wheel_rotation()
 	await _test_gear_lights()
+	await _test_transmission_and_touch()
 	await _test_camera()
 	await _test_exit()
 	await _test_collision_and_hud()
@@ -88,7 +89,13 @@ func _test_enter() -> void:
 
 
 func _test_drive() -> void:
-	# 3. Acceleration.
+	# 3. Acceleration in a collision-free straight so map geometry cannot
+	# introduce speed-dependent contact variance in this controller test.
+	var old_mask: int = car.collision_mask
+	car.collision_mask = 0
+	car.global_position = WorldManager.spawn_position() + Vector3(0.0, 0.0, -100.0)
+	car.set("_speed", 0.0)
+	car.velocity = Vector3.ZERO
 	var start: Vector3 = car.global_position
 	_press("accelerate")
 	await _frames(120)
@@ -104,6 +111,7 @@ func _test_drive() -> void:
 	_release_all()
 	var yaw_after: float = car.rotation.y
 	_report("steering (yaw %.2f -> %.2f)" % [yaw_before, yaw_after], absf(yaw_after - yaw_before) > 0.1)
+	car.collision_mask = old_mask
 
 
 func _test_brake_reverse() -> void:
@@ -131,6 +139,11 @@ func _test_brake_reverse() -> void:
 	var reverse_speed: float = float(car.call("speed_ms"))
 	_release_all()
 	_report("reverse (%.1f m/s, gear=%s)" % [reverse_speed, str(car.call("gear_label"))], reverse_speed < -1.0 and str(car.call("gear_label")) == "R")
+	_press("accelerate")
+	await _frames(40)
+	var slowed_reverse := absf(float(car.call("speed_ms"))) < absf(reverse_speed)
+	_release_all()
+	_report("brake while reversing reduces speed", slowed_reverse)
 	car.collision_mask = old_mask
 
 
@@ -188,6 +201,45 @@ func _test_gear_lights() -> void:
 	_report("left indicator toggles (on=%s)" % str(ind_left), ind_left)
 
 
+func _test_transmission_and_touch() -> void:
+	# Park and Neutral are explicit automatic-transmission states; input is
+	# released between actions to verify the actual gear label transitions.
+	car.set("_speed", 0.0)
+	car.velocity = Vector3.ZERO
+	Input.action_press("gear_neutral")
+	await _frames(2)
+	Input.action_release("gear_neutral")
+	var neutral_label := str(car.call("gear_label"))
+	_report("neutral gear state (%s)" % neutral_label, neutral_label == "N")
+	Input.action_press("gear_park")
+	await _frames(2)
+	Input.action_release("gear_park")
+	var park_label := str(car.call("gear_label"))
+	_report("park gear state (%s)" % park_label, park_label == "P")
+
+	# Feed the same ScreenTouch/ScreenDrag events received by the virtual
+	# steering wheel and assert that they reach the vehicle InputMap action.
+	var wheel := VirtualSteeringWheel.new()
+	wheel.size = Vector2(168, 168)
+	add_child(wheel)
+	wheel.steering_changed.connect(func(value: float) -> void: gw.get_node("HUD")._on_wheel_steering(value))
+	var touch_down := InputEventScreenTouch.new()
+	touch_down.pressed = true
+	touch_down.position = Vector2(84, 84)
+	wheel._on_gui_input(touch_down)
+	var touch_drag := InputEventScreenDrag.new()
+	touch_drag.position = Vector2(120, 84)
+	wheel._on_gui_input(touch_drag)
+	_report("virtual touch steering maps to vehicle input", Input.get_action_strength("steer_right") > 0.2)
+	var touch_up := InputEventScreenTouch.new()
+	touch_up.pressed = false
+	touch_up.position = Vector2(120, 84)
+	wheel._on_gui_input(touch_up)
+	wheel.queue_free()
+	Input.action_release("steer_left")
+	Input.action_release("steer_right")
+
+
 func _test_camera() -> void:
 	# 12. Camera follows and cycles presets.
 	var cam_dist_before: float = camera.global_position.distance_to(car.global_position)
@@ -220,6 +272,12 @@ func _test_collision_and_hud() -> void:
 	var hud: CanvasLayer = gw.get_node_or_null("HUD")
 	var has_hud: bool = hud != null
 	_report("driving HUD present", has_hud)
+	if hud != null:
+		hud.call("_update_vehicle_status")
+		var hud_gear: Label = hud.get("_gear_label") as Label
+		var hud_condition: Label = hud.get("_condition_label") as Label
+		_report("HUD gear reflects vehicle state", hud_gear != null and hud_gear.text == str(car.call("gear_label")))
+		_report("HUD shows engine and tire health", hud_condition != null and hud_condition.text.contains("Eng") and hud_condition.text.contains("Tyres"))
 	# 15. Vehicle collision layer & shape set.
 	var layer: int = car.get("collision_layer")
 	var col_shape: CollisionShape3D = null
@@ -228,6 +286,42 @@ func _test_collision_and_hud() -> void:
 			col_shape = child
 			break
 	_report("vehicle collision configured (layer=%d, shape=%s)" % [layer, str(col_shape != null and col_shape.shape != null)], layer == 2 and col_shape != null and col_shape.shape != null)
+	var vehicle_data: VehicleData = VehicleManager.active_vehicle()
+	_report("vehicle config has automatic transmission and brake condition",
+		vehicle_data != null and vehicle_data.transmission_type == "Automatic" and vehicle_data.brake_condition >= 0.0)
+	var previous_world_state: Dictionary = SaveManager.profile.get("world_state", {}).duplicate(true)
+	var checkpoint_ok := SaveManager.update_world_checkpoint("manila_core", car.pos2d(), car.heading(), Vector2.ZERO, false, false)
+	var checkpoint := SaveManager.world_checkpoint("manila_core")
+	_report("world checkpoint integrates with SaveManager profile",
+		checkpoint_ok and checkpoint.has("vehicle_position") and checkpoint.has("vehicle_yaw"))
+	var isolated_save_dir := OS.get_environment("MMR_GODOT_TEST_SAVE_DIR")
+	var checkpoint_round_trip := false
+	if not isolated_save_dir.is_empty():
+		var expected_spawn := WorldManager.spawn_position2d()
+		checkpoint_round_trip = SaveManager.update_world_checkpoint("manila_core", expected_spawn,
+			car.heading(), Vector2(player.global_position.x, player.global_position.z), true, true)
+		WorldManager._compute_spawn()
+		var restored_spawn := WorldManager.spawn_position2d()
+		var restore_ok := restored_spawn.distance_to(expected_spawn) < 0.1 and WorldManager.has_resume_player_position()
+		_report("valid saved vehicle and on-foot positions restore", restore_ok)
+		var profile_file := FileAccess.open(SaveManager._profile_path(), FileAccess.READ)
+		if profile_file != null:
+			var saved_profile: Variant = JSON.parse_string(profile_file.get_as_text())
+			profile_file.close()
+			if saved_profile is Dictionary:
+				var saved_world: Dictionary = saved_profile.get("world_state", {})
+				checkpoint_round_trip = checkpoint_round_trip and str(saved_world.get("district_id", "")) == "manila_core" and bool(saved_world.get("player_on_foot", false))
+			else:
+				checkpoint_round_trip = false
+		else:
+			checkpoint_round_trip = false
+	_report("world checkpoint disk round trip in isolated QA save", checkpoint_round_trip)
+	SaveManager.profile["world_state"] = previous_world_state
+	WorldManager._compute_spawn()
+	var legacy_profile := SaveManager.profile.duplicate(true)
+	legacy_profile.erase("world_state")
+	var migrated_profile: Dictionary = SaveManager._migrate(legacy_profile)
+	_report("older save schema receives checkpoint defaults", migrated_profile.has("world_state"))
 	# 16. Phase 0 regression: booking + save still work.
 	if BookingManager.has_active_booking():
 		BookingManager.cancel_booking()

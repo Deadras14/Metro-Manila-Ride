@@ -23,6 +23,7 @@ extends Resource
 @export var braking: float = 1.0
 @export var steering_angle_deg: float = 32.0
 @export var wheel_radius_m: float = 0.3
+@export_enum("Automatic", "Manual") var transmission_type: String = "Automatic"
 
 # --- Ownership / economy ---------------------------------------------------
 @export var base_price: int = 0
@@ -39,3 +40,4 @@ extends Resource
 @export var tire_health: float = 100.0
 @export var battery_health: float = 100.0
 @export var oil_condition: float = 100.0
+@export var brake_condition: float = 100.0

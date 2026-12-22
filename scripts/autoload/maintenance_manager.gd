@@ -30,6 +30,16 @@ func get_fuel(vehicle_id: String) -> float:
 	return float(entry.get("fuel", 0.0)) if not entry.is_empty() else 0.0
 
 
+func component_health(vehicle_id: String, component: String) -> float:
+	if component not in ["engine_health", "tire_health", "battery_health", "oil_condition", "brake_condition"]:
+		return 0.0
+	var entry := _owned_entry(vehicle_id)
+	if entry.has(component):
+		return clampf(float(entry[component]), 0.0, 100.0)
+	var data := VehicleManager.get_vehicle(vehicle_id)
+	return clampf(float(data.get(component)) if data != null else 0.0, 0.0, 100.0)
+
+
 func condition_ratio(vehicle_id: String) -> float:
 	return get_condition(vehicle_id) / MAX_CONDITION
 

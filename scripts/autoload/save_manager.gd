@@ -59,11 +59,23 @@ func default_profile() -> Dictionary:
 				"sedan": {
 					"condition": 100.0,
 					"fuel": 45.0,
+					"engine_health": 100.0,
+					"tire_health": 100.0,
+					"battery_health": 100.0,
+					"oil_condition": 100.0,
+					"brake_condition": 100.0,
 					"upgrades": [],
 					"odometer_m": 0.0,
 					"purchased_unix": 0,
 				},
 			},
+		},
+		"world_state": {
+			"district_id": "",
+			"vehicle_position": [],
+			"vehicle_yaw": 0.0,
+			"player_position": [],
+			"player_on_foot": false,
 		},
 		"progression": {
 			"achievements": [],
@@ -208,6 +220,31 @@ func save_profile() -> bool:
 	return true
 
 
+func world_checkpoint(district_id: String) -> Dictionary:
+	var state: Dictionary = profile.get("world_state", {})
+	if str(state.get("district_id", "")) != district_id:
+		return {}
+	var position: Variant = state.get("vehicle_position", [])
+	if not position is Array or position.size() < 2:
+		return {}
+	return state.duplicate(true)
+
+
+func update_world_checkpoint(district_id: String, vehicle_position: Vector2, vehicle_yaw: float,
+		player_position: Vector2 = Vector2.ZERO, player_on_foot: bool = false,
+		write_to_disk: bool = true) -> bool:
+	if not is_loaded or district_id.is_empty():
+		return false
+	profile["world_state"] = {
+		"district_id": district_id,
+		"vehicle_position": [vehicle_position.x, vehicle_position.y],
+		"vehicle_yaw": vehicle_yaw,
+		"player_position": [player_position.x, player_position.y] if player_on_foot else [],
+		"player_on_foot": player_on_foot,
+	}
+	return save_profile() if write_to_disk else true
+
+
 func _is_valid_json_file(path: String) -> bool:
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
@@ -237,6 +274,11 @@ func _ensure_dir() -> void:
 
 
 func _dir_path() -> String:
+	# Automated QA can point at an isolated writable folder without touching a
+	# player's real profile. Normal game runs leave this unset and use user://.
+	var qa_dir := OS.get_environment("MMR_GODOT_TEST_SAVE_DIR")
+	if not qa_dir.is_empty():
+		return qa_dir
 	return ProjectSettings.globalize_path(SAVE_DIR)
 
 

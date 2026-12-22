@@ -20,6 +20,8 @@ var vehicle = null
 
 var _spawn_local := Vector2.ZERO
 var _spawn_yaw := 0.0
+var _resume_player_position := Vector2.ZERO
+var _resume_player_on_foot := false
 var _active := false
 
 
@@ -69,6 +71,8 @@ func clear_world() -> void:
 func _compute_spawn() -> void:
 	_spawn_local = MapManager.district_center()
 	_spawn_yaw = 0.0
+	_resume_player_position = Vector2.ZERO
+	_resume_player_on_foot = false
 	if not NavigationManager.has_graph():
 		return
 	var idx := NavigationManager.nearest_node(_spawn_local, 2500.0)
@@ -92,6 +96,20 @@ func _compute_spawn() -> void:
 		# Vehicle forward is (-sin(yaw), -cos(yaw)) in local (x, z).
 		_spawn_yaw = atan2(-dir.x, -dir.y)
 		break
+	# Restore the last saved car location only when it remains on a road in this
+	# loaded district. Old or off-map save data falls back to the safe graph spawn.
+	var checkpoint := SaveManager.world_checkpoint(MapManager.active_district_id)
+	var saved_position: Variant = checkpoint.get("vehicle_position", [])
+	if saved_position is Array and saved_position.size() >= 2:
+		var candidate := Vector2(float(saved_position[0]), float(saved_position[1]))
+		var road_hit := NavigationManager.nearest_edge(candidate, 35.0)
+		if not road_hit.is_empty() and float(road_hit.get("distance", INF)) <= 35.0:
+			_spawn_local = candidate
+			_spawn_yaw = float(checkpoint.get("vehicle_yaw", _spawn_yaw))
+			var saved_player: Variant = checkpoint.get("player_position", [])
+			if bool(checkpoint.get("player_on_foot", false)) and saved_player is Array and saved_player.size() >= 2:
+				_resume_player_position = Vector2(float(saved_player[0]), float(saved_player[1]))
+				_resume_player_on_foot = true
 
 
 func spawn_position2d() -> Vector2:
@@ -104,6 +122,14 @@ func spawn_position() -> Vector3:
 
 func spawn_yaw() -> float:
 	return _spawn_yaw
+
+
+func has_resume_player_position() -> bool:
+	return _resume_player_on_foot
+
+
+func resume_player_position() -> Vector2:
+	return _resume_player_position
 
 
 func register_vehicle(vehicle_node: Node3D) -> void:

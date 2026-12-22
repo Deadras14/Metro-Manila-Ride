@@ -582,7 +582,9 @@ func _update_vehicle_status() -> void:
 	if _condition_label != null and is_instance_valid(_condition_label):
 		var vid := VehicleManager.active_vehicle_id()
 		var cond := MaintenanceManager.get_condition(vid)
-		_condition_label.text = "Cond %.0f%%" % cond
+		var engine := MaintenanceManager.component_health(vid, "engine_health")
+		var tires := MaintenanceManager.component_health(vid, "tire_health")
+		_condition_label.text = "Cond %.0f%% · Eng %.0f%% · Tyres %.0f%%" % [cond, engine, tires]
 		_condition_label.add_theme_color_override("font_color", p["danger"] if cond < 30.0 else (p["warning"] if cond < 60.0 else p["text_muted"]))
 	if _lights_icon != null and is_instance_valid(_lights_icon):
 		var on: bool = bool(car.get("headlights_on")) if "headlights_on" in car else false

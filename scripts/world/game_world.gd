@@ -49,6 +49,11 @@ func _ready() -> void:
 	player.name = "Player"
 	add_child(player)
 	player.global_position = car.global_position + car.global_transform.basis.x * 2.2
+	if WorldManager.has_resume_player_position():
+		var saved_player_pos := WorldManager.resume_player_position()
+		var on_foot_road := NavigationManager.nearest_edge(saved_player_pos, 20.0)
+		if not on_foot_road.is_empty():
+			player.global_position = Vector3(saved_player_pos.x, 0.0, saved_player_pos.y)
 	player.global_position.y = 0.0
 	player.rotation.y = car.rotation.y
 	player.update_vehicle_reference(car)
@@ -79,6 +84,26 @@ func _ready() -> void:
 	BookingManager.booking_completed.connect(_on_booking_completed)
 	_update_route_mesh()
 	_bind_player_signals()
+
+
+func save_checkpoint() -> bool:
+	if car == null or not is_instance_valid(car) or not MapManager.has_world():
+		return false
+	if car.has_method("flush_wear"):
+		car.call("flush_wear")
+	var player_on_foot := player is PlayerCharacter and is_instance_valid(player) and not (player as PlayerCharacter).is_in_vehicle()
+	var player_position := Vector2.ZERO
+	if player_on_foot:
+		var player_3d_pos: Vector3 = player.global_position
+		player_position = Vector2(player_3d_pos.x, player_3d_pos.z)
+	return SaveManager.update_world_checkpoint(MapManager.active_district_id,
+		Vector2(car.global_position.x, car.global_position.z), car.rotation.y,
+		player_position, player_on_foot)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_checkpoint()
 
 
 func _physics_process(_delta: float) -> void:
@@ -126,6 +151,8 @@ func _on_vehicle_exited() -> void:
 	_in_vehicle = false
 	if car != null:
 		car.controls_enabled = false
+		if car.has_method("select_park"):
+			car.call("select_park")
 	if player != null and is_instance_valid(player):
 		(player as PlayerCharacter).set_physics_active(true)
 	if camera_node != null:

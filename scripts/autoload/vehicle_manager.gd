@@ -139,6 +139,11 @@ func purchase(vehicle_id: String) -> bool:
 	owned[vehicle_id] = {
 		"condition": v.base_condition,
 		"fuel": v.fuel_capacity_l,
+		"engine_health": v.engine_health,
+		"tire_health": v.tire_health,
+		"battery_health": v.battery_health,
+		"oil_condition": v.oil_condition,
+		"brake_condition": v.brake_condition,
 		"upgrades": [],
 		"odometer_m": 0.0,
 		"purchased_unix": int(Time.get_unix_time_from_system()),

@@ -56,6 +56,8 @@ func _setup_input_map() -> void:
 	_add_keys("indicator_left", [KEY_Q])
 	_add_keys("indicator_right", [KEY_R])
 	_add_keys("pause", [KEY_ESCAPE])
+	_add_keys("gear_park", [KEY_P])
+	_add_keys("gear_neutral", [KEY_N])
 
 
 func _add_keys(action: StringName, keys: Array) -> void:
@@ -225,6 +227,7 @@ func return_to_menu() -> void:
 	_loading_in_progress = false
 	get_tree().paused = false
 	UIManager.close_modal(false)
+	_save_current_world_checkpoint()
 	if WorldManager.vehicle != null and is_instance_valid(WorldManager.vehicle) and WorldManager.vehicle.has_method("flush_wear"):
 		WorldManager.vehicle.flush_wear()
 	if BookingManager.has_active_booking():
@@ -238,5 +241,12 @@ func return_to_menu() -> void:
 
 
 func quit_to_desktop() -> void:
+	_save_current_world_checkpoint()
 	SaveManager.save_profile()
 	get_tree().quit()
+
+
+func _save_current_world_checkpoint() -> void:
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method("save_checkpoint"):
+		scene.call("save_checkpoint")

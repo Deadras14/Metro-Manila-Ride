@@ -1,7 +1,9 @@
 # Technical Decisions — Metro Manila Ride
 
 ## Vehicle Physics (`VehicleController` on `CharacterBody3D`)
-- **Why `CharacterBody3D` over `VehicleBody3D`**: The imported Kenney Car Kit GLBs (`sedan.glb`, `taxi.glb`, `suv.glb`, `van.glb`) ship with separate wheel `MeshInstance3D` nodes (`wheel-front-left`, `wheel-front-right`, `wheel-back-left`, `wheel-back-right`) whose origin is at the wheel center, without Jolt suspension rigging. Driving a `CharacterBody3D` with `move_and_slide()`, explicit wheel spin (`rotation.x += (speed / radius) * delta`), front-wheel steering (`rotation.y`), and body roll (`_visual.rotation.z`) gives predictable, tuned mobile arcade handling with zero Jolt suspension jitter on flat/streamed road surfaces while still performing real solid collision (`collision_layer = 2`, `collision_mask = 1`) against `StaticBody3D` world geometry.
+- **Why `CharacterBody3D` over `VehicleBody3D`**: The imported Kenney Car Kit GLBs (`sedan.glb`, `taxi.glb`, `suv.glb`, `van.glb`) ship with separate wheel `MeshInstance3D` nodes but no Jolt wheel/suspension rig. The custom arcade solution uses `move_and_slide()`, four downward suspension rays against world layer 1, bounded spring travel and damped chassis pitch, explicit wheel spin (`rotation.x += (speed / radius) * delta`), front-wheel steering, and visual body roll. The four-ray system was exercised on `DevTestTrack`; it keeps the existing mobile-friendly kinematic controller and real static-world collision (`collision_layer = 2`, `collision_mask = 1`).
+- **Vehicle mass**: `VehicleData.mass_kg` scales the acceleration and braking response around the sedan's 1,250 kg baseline. This is a tunable arcade response model, not a rigid-body mass simulation.
+- **Transmission**: Automatic is the default. W selects Drive, S selects Reverse once stopped, `P` selects Park at a stop, and `N` selects Neutral. W and S first slow a vehicle travelling in the opposite direction before changing direction.
 - **Speed-sensitive steering**: `turn_rate = 2.05 * handling * clamp(speed / 4.5, 0, 1) * lerp(1.0, 0.42, speed_ratio)`. High speeds damp turn rate to prevent spinning out; handbrake multiplies turn rate by `1.35` and applies `1.5x` braking.
 - **Reverse**: Limited to `32%` of `max_speed` (`REVERSE_FRACTION = 0.32`).
 
@@ -18,6 +20,8 @@
 - `indicator_left`: `Q`
 - `indicator_right`: `R`
 - `pause`: `Escape`
+- `gear_park`: `P`
+- `gear_neutral`: `N`
 - Android touch controls feed the same `InputMap` actions via `Input.action_press` / `action_release` and support both left/right buttons and the draggable `SteeringWheel` control (`steering_mode` setting).
 
 ## Camera System (`ChaseCamera`)
@@ -37,4 +41,5 @@
 - Phase 1 ships procedural placeholder `.wav` clips in `res://assets/audio/sfx/` (`engine_idle`, `engine_rev`, `brake`, `horn`, `indicator_tick`, `door_open`, `door_close`, `collision`) so all audio hooks execute and are audible in-game; these should be replaced with recorded/licensed SFX in a later polish pass.
 
 ## Extensibility (`VehicleData`)
-- `VehicleData` (`scripts/data/vehicle_data.gd`) includes `mass_kg`, `wheel_radius_m`, `fuel_capacity_l`, `fuel_consumption_l_per_km`, `engine_health`, `tire_health`, `battery_health`, `oil_condition`, `daily_upkeep`, and `supported_careers` for Phases 6, 7, and 14.
+- `VehicleData` (`scripts/data/vehicle_data.gd`) includes `mass_kg`, `wheel_radius_m`, automatic/manual transmission configuration, `fuel_capacity_l`, `fuel_consumption_l_per_100km`, `engine_health`, `tire_health`, `battery_health`, `oil_condition`, `brake_condition`, `daily_upkeep`, and `supported_careers` for Phases 6, 7, and 14.
+- **World checkpoint**: The shared `SaveManager` stores district, car position/yaw and the driver's on-foot position. Restore only occurs in the matching district and near a valid navigation edge. Checkpoints are written on normal menu/quit transitions, mobile app pause, and periodic vehicle distance saves.
